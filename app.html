@@ -375,7 +375,7 @@ const saveSoon = () => { clearTimeout(saveT); saveT = setTimeout(save, 300); };
 
 /* ---------- pro ---------- */
 const isPro = () => !CFG.gating || !!(S.settings.license && S.settings.license.ok);
-const canAdd = () => isPro() || S.lots.length < CFG.freeLotLimit;
+const canAdd = () => isPro() || S.sample || S.lots.length < CFG.freeLotLimit;  // sample data never counts toward the free limit
 
 /* ---------- deal math ---------- */
 const rules = () => ({ minRoi: n(S.settings.minRoi), minProfit: n(S.settings.minProfit) });
@@ -541,7 +541,7 @@ function tripStats() {
 }
 function addTrip() {
   const t = tripStats(); if (!t.unsaved.length) return;
-  if (CFG.gating && !isPro() && S.lots.length + t.unsaved.length > CFG.freeLotLimit) return openSheet(proSheet(`Free covers ${CFG.freeLotLimit} buys. Go unlimited with Pro.`), 'Endcap Pro');
+  if (CFG.gating && !isPro() && !S.sample && S.lots.length + t.unsaved.length > CFG.freeLotLimit) return openSheet(proSheet(`Free covers ${CFG.freeLotLimit} buys. Go unlimited with Pro.`), 'Endcap Pro');
   const added = t.unsaved.map(r => { const l = lotFrom(r.c); S.lots.push(l); r.c.saved = true; return { l, c: r.c }; });
   const units = added.reduce((u, x) => u + x.l.qty, 0);
   commit(`Added ${added.length} buys (${units} units) to inventory`, () => { const ids = new Set(added.map(x => x.l.id)); S.lots = S.lots.filter(l => !ids.has(l.id)); added.forEach(x => { x.c.saved = false; }); commit('Removed'); });
@@ -1224,7 +1224,7 @@ document.addEventListener('click', ev => {
     case 'read-csv': openSheet(importSheet($('#csv-text').value), 'Import buys'); break;
     case 'do-import': {
       if (!IMPORT || !IMPORT.lots.length) return closeSheet();
-      if (CFG.gating && !isPro() && S.lots.length + IMPORT.lots.length > CFG.freeLotLimit) return openSheet(proSheet(`Free covers ${CFG.freeLotLimit} buys. Go unlimited with Pro.`), 'Endcap Pro');
+      if (CFG.gating && !isPro() && !S.sample && S.lots.length + IMPORT.lots.length > CFG.freeLotLimit) return openSheet(proSheet(`Free covers ${CFG.freeLotLimit} buys. Go unlimited with Pro.`), 'Endcap Pro');
       const add = IMPORT.lots; IMPORT = null; S.lots = S.lots.concat(add); closeSheet();
       commit(`Imported ${add.length} buys`, () => { const ids = new Set(add.map(l => l.id)); S.lots = S.lots.filter(l => !ids.has(l.id)); commit('Import undone'); });
       break;

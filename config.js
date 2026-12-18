@@ -8,8 +8,8 @@
    4. Flip gating to true. Until then every feature is unlocked for everyone. */
 window.ENDCAP_CONFIG = {
   siteUrl: 'andrewsazama18-maker.github.io/endcap',              // your site address, printed on shared deal cards, e.g. 'yourname.github.io/endcap'
-  checkoutUrl: '',          // e.g. 'https://yourname.gumroad.com/l/endcap-pro'
-  gumroadProductId: '',     // from the product's Content tab
+  checkoutUrl: 'https://andrewsazama.gumroad.com/l/endcap-pro',          // e.g. 'https://yourname.gumroad.com/l/endcap-pro'
+  gumroadProductId: 'CP3sH7RyYmRBIiMp7cGZsQ==',     // from the product's Content tab
   gating: false,            // false = beta, everything free. true = free plan limits apply.
   freeLotLimit: 25,         // inventory buys a free user can track (deal checks are always free)
   maxActivations: 3,        // devices one license key can unlock
