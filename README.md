@@ -51,7 +51,7 @@ Amazon, Walmart and eBay change fees, usually in January. The numbers live at th
 node --test tests/fees.test.js
 ```
 
-When you change any file, also bump `CACHE` in `sw.js` (for example `endcap-v8`) so installed copies pick up the update.
+When you change any file, also bump `CACHE` in `sw.js` (for example `endcap-v9`) so installed copies pick up the update.
 
 ## Disclaimers to keep
 

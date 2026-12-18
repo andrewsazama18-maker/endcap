@@ -1,9 +1,9 @@
 /* Endcap service worker: app shell offline, network first for pages so updates show up. */
-const CACHE = 'endcap-v7';
+const CACHE = 'endcap-v8';
 const SHELL = ['./', './index.html', './app.html', './fees.js', './config.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
@@ -16,8 +16,10 @@ self.addEventListener('fetch', e => {
   // The barcode reader (pinned versions) is saved after the first scan so scanning works with no signal.
   const scanner = url.hostname === 'cdn.jsdelivr.net' && /\/npm\/(barcode-detector|zxing-wasm)@\d/.test(url.pathname);
   if (url.origin !== location.origin && !font && !scanner) return;
-  if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); return res; }).catch(() => caches.match(req).then(r => r || caches.match('./app.html'))));
+  // Pages and the two files that carry settings and fee rates always try the network first, so changes show up right away.
+  const fresh = req.mode === 'navigate' || (url.origin === location.origin && /\/(config|fees)\.js$/.test(url.pathname));
+  if (fresh) {
+    e.respondWith(fetch(req.mode === 'navigate' ? req : new Request(req.url, { cache: 'no-cache' })).then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); return res; }).catch(() => caches.match(req).then(r => r || (req.mode === 'navigate' ? caches.match('./app.html') : undefined))));
     return;
   }
   e.respondWith(caches.open(CACHE).then(async c => {
