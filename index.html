@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Endcap deal checker</title>
+<meta name="claude:search" content="Landing page for Endcap, a retail arbitrage app for people who buy products at big-box stores and resell them on Amazon, Walmart Marketplace and eBay. Visitors can try a free deal checker that shows profit after Amazon FBA, Walmart WFS and eBay fees for a shelf price and a selling price, read the features and pricing, and open the app. Bold yellow page with a black store shelf and a giant shelf price tag that says BUY.">
+<meta name="description" content="Know if it flips before you buy it. Endcap shows your real profit on Amazon FBA, Walmart WFS and eBay for any store find, then tracks your inventory, sales and taxes. Free deal checker inside.">
+<meta name="theme-color" content="#ffd400">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Endcap: know if it flips before you buy it">
+<meta property="og:description" content="Scan a store find and see your real profit on Amazon FBA, Walmart WFS and eBay. Free deal checker, no account.">
+<meta property="og:image" content="https://andrewsazama18-maker.github.io/endcap/share-card.jpg">
+<meta property="og:url" content="https://andrewsazama18-maker.github.io/endcap/">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Endcap","applicationCategory":"BusinessApplication","operatingSystem":"Web, iOS, Android","description":"Retail arbitrage deal checker and bookkeeper: scan a store find and compare profit on Amazon FBA, Walmart WFS and eBay, then track inventory, sales and taxes.","offers":[{"@type":"Offer","name":"Free","price":"0","priceCurrency":"USD"},{"@type":"Offer","name":"Pro","price":"29","priceCurrency":"USD"}]}</script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fff;--soft:#f4f3ee;--ink:#111;--mute:#5a5a62;--line:#e4e2da;--band:#ffd400;--brand:#1f3bff;--on:#fff;--loss:#c62828}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#111114;--soft:#1c1c22;--ink:#f3f3f3;--mute:#a9a9b2;--line:#2c2c34;--band:#f0c800;--brand:#8b9bff;--on:#111114;--loss:#ff8a8a}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#111114;--soft:#1c1c22;--ink:#f3f3f3;--mute:#a9a9b2;--line:#2c2c34;--band:#f0c800;--brand:#8b9bff;--on:#111114;--loss:#ff8a8a}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Inter,system-ui,sans-serif;font-weight:800;line-height:1;margin:0}
+.band{padding-block:clamp(36px,6vw,80px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:999px;font:700 16px/1 Inter,sans-serif;text-decoration:none;border:2px solid transparent;cursor:pointer}
+.btn:focus-visible{outline:3px solid var(--brand);outline-offset:3px}
+.num{font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--band);color:#111;padding-top:0;padding-bottom:0}
+.nav{display:flex;align-items:center;gap:12px;min-height:74px;max-width:1180px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:#111;font:800 34px/1 "Barlow Condensed",Inter,sans-serif}
+.logo svg{width:32px;height:32px}
+.nav a.txt{margin-left:auto;color:#111;font-weight:600;font-size:15px;text-decoration:none}
+.nav .btn{min-height:42px;background:#111;color:#ffd400;font-size:15px;margin-left:8px}
+@media (max-width:560px){.nav a.txt{display:none}.nav .btn{margin-left:auto}}
+.hgrid{display:grid;gap:30px;align-items:end;max-width:1180px;margin:18px auto 0}
+@media (min-width:900px){.hgrid{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}}
+.hero h1{font-size:clamp(54px,9vw,104px);letter-spacing:-.01em}
+.lede{font-size:clamp(17px,2.1vw,20px);max-width:36ch;margin:18px 0 26px}
+.ctas{display:flex;flex-wrap:wrap;gap:10px}
+.ctas .go{background:#111;color:#ffd400}
+.ctas .ghost{border-color:#111;color:#111}
+.small{font-size:14px;margin:14px 0 0}
+.copy{padding-bottom:clamp(36px,6vw,80px)}
+.shelf{position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:10px 0 clamp(28px,4vw,48px)}
+.boxes{display:flex;align-items:flex-end;gap:10px;padding:0 6%;height:190px}
+.boxes i{display:block;border-radius:4px 4px 0 0;background:#111;position:relative}
+.boxes i::after{content:"";position:absolute;left:18%;right:18%;top:22%;height:16%;background:#ffd400;opacity:.55;border-radius:2px}
+.boxes i:nth-child(2n){background:#2d2d2d}
+.ledge{height:26px;background:#2a2a2a;border-top:4px solid #3c3c3c;position:relative}
+.label{position:relative;transform:rotate(-2deg);margin:-8px auto 0;width:min(94%,470px);background:#fff;color:#111;border:3px solid #111;padding:18px 20px 16px;box-shadow:0 24px 50px rgba(0,0,0,.25)}
+.label .r1{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.label .stamp{font:800 86px/.82 "Barlow Condensed",Inter,sans-serif;background:#ffd400;padding:6px 10px 2px}
+.label .bc{display:flex;gap:2px;height:52px}
+.label .bc i{display:block;background:#111}
+.label h3{font-size:26px;margin:12px 0 2px}
+.label .meta{font-size:14px;margin:0 0 10px;color:#444}
+.label dl{margin:0;font-size:15px}
+.label dl div{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px dashed #999}
+.label dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+.label .net{display:flex;justify-content:space-between;align-items:baseline;border-top:3px solid #111;margin-top:6px;padding-top:8px}
+.label .net b{font:800 clamp(34px,9vw,44px)/1 "Barlow Condensed",Inter,sans-serif;white-space:nowrap}
+.cap{font-size:13px;margin:18px 0 0;text-align:right}
+</style>
+<header class="band hero">
+  <nav class="nav" aria-label="Main">
+    <a class="logo" href="#top" aria-label="Endcap"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#111"/><rect x="4" y="9" width="24" height="14" rx="2" fill="#ffd400"/><path d="M7 12v8M9 12v8M12 12v8M14 12v8" stroke="#111" stroke-width="1.4"/><path d="M18 19l3-4 2 2 3-4" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Endcap</a>
+    <a class="txt" href="#check">Free deal checker</a>
+    <a class="btn" href="app.html">Open the app</a>
+  </nav>
+  <div class="hgrid" id="top">
+    <div class="copy">
+      <h1>Know if it flips before you buy it.</h1>
+      <p class="lede">Endcap shows your real profit on Amazon FBA, Walmart WFS and eBay for anything on the shelf at Walmart, Target, Costco or the clearance aisle, then tracks every unit until it sells.</p>
+      <div class="ctas"><a class="btn go" href="app.html">Check a deal free</a><a class="btn ghost" href="#check">Try it on this page</a></div>
+      <p class="small">No account. Scan barcodes with your phone in the store. Your numbers stay on your device.</p>
+    </div>
+    <div class="shelf" aria-label="Example: a building brick set bought for $24.99 and sold for $49.99 makes about $10 a unit">
+      <div class="boxes" aria-hidden="true"><i style="width:14%;height:70%"></i><i style="width:10%;height:92%"></i><i style="width:18%;height:58%"></i><i style="width:12%;height:84%"></i><i style="width:16%;height:66%"></i><i style="width:11%;height:100%"></i></div>
+      <div class="ledge"></div>
+        <div class="label">
+          <div class="r1"><span class="stamp" id="h-verdict">BUY</span><span class="bc" id="h-bc" aria-hidden="true"></span></div>
+          <h3>Building brick set, 1,500 pieces</h3>
+          <p class="meta">Clearance shelf $24.99 · sells online for $49.99</p>
+          <dl>
+            <div><dt>Walmart WFS profit</dt><dd id="h-wfs">$10.85</dd></div>
+            <div><dt>Amazon FBA profit</dt><dd id="h-fba">$9.66</dd></div>
+            <div><dt>eBay profit (you ship)</dt><dd id="h-ebay">$10.80</dd></div>
+          </dl>
+          <div class="net"><span>Best: <span id="h-best">Walmart WFS</span></span><b id="h-roi">43% ROI</b></div>
+        </div>
+      <p class="cap">Example deal. 2027 Amazon rates, $7 label, $0.40/lb inbound.</p>
+    </div>
+  </div>
+</header>
+
+<style>
+.how{background:#111;color:#fff;padding-block:clamp(26px,4vw,40px)}
+.steps{display:grid;gap:18px;max-width:1180px;margin:0 auto;padding:0;list-style:none;counter-reset:st}
+@media (min-width:760px){.steps{grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}}
+.steps li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:start;counter-increment:st}
+.steps li::before{content:counter(st);grid-row:span 2;display:grid;place-items:center;width:44px;height:44px;border-radius:8px;background:#ffd400;color:#111;font:800 28px/1 "Barlow Condensed",Inter,sans-serif}
+.steps b{font:800 26px/1.05 "Barlow Condensed",Inter,sans-serif}
+.steps span{color:#c9c9cf;font-size:15px}
+</style>
+<section class="band how" aria-label="How it works">
+  <ol class="steps">
+    <li><b>Scan it or type it</b><span>Point your phone at the barcode, or type the shelf price and what it sells for.</span></li>
+    <li><b>See profit five ways</b><span>Amazon FBA, Amazon when you ship, Walmart WFS, Walmart when you ship and eBay, after every fee.</span></li>
+    <li><b>Buy, track and share</b><span>Save it to inventory, record each sale, and post the find as a shelf-label picture.</span></li>
+  </ol>
+</section>
+
+<style>
+.calc h2,.feat h2,.price h2,.faq h2,.show h2,.vs h2{font-size:clamp(40px,6vw,64px)}
+.calc .sub{color:var(--mute);margin:12px 0 24px;max-width:62ch}
+.cgrid{display:grid;gap:28px}
+@media (min-width:880px){.cgrid{grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:48px}}
+label{display:block;font-size:15px;font-weight:600;margin:0 0 14px}
+input,select{display:block;width:100%;margin-top:6px;min-height:50px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:17px/1.2 Inter,sans-serif}
+.mi{position:relative}
+.mi input{padding-left:28px}
+.mi::after{content:"$";position:absolute;left:12px;bottom:15px;color:var(--mute)}
+input:focus,select:focus{outline:2px solid var(--brand);border-color:transparent}
+.res{display:grid;gap:12px}
+.vt{font:800 56px/1 "Barlow Condensed",Inter,sans-serif;margin:0 0 8px}
+.vt span{background:var(--band);color:#111;padding:2px 10px 0}
+.r{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:12px;align-items:center}
+.r span{font-weight:600}
+.r small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.r i{display:block;height:16px;background:var(--ink);border-radius:0 4px 4px 0;min-width:2px}
+.r i.n{background:var(--loss)}
+.r b{font-variant-numeric:tabular-nums;font-size:18px}
+.r.best b{background:var(--band);color:#111;padding:2px 8px;border-radius:4px}
+.note{font-size:14px;color:var(--mute);margin-top:18px}
+</style>
+<section class="band calc" id="check">
+  <div class="wrap">
+    <h2>Shelf price in. Profit out.</h2>
+    <p class="sub">Type what it costs in the store and what it sells for online. Endcap runs Amazon's and Walmart's current US seller fees and ranks where you would make the most.</p>
+    <div class="cgrid">
+      <form id="lc" onsubmit="return false">
+        <label class="mi">Shelf price<input id="l-buy" type="number" inputmode="decimal" min="0" step="0.01" value="14.98"></label>
+        <label class="mi">It sells for online<input id="l-price" type="number" inputmode="decimal" min="0" step="0.01" value="32.99"></label>
+        <label>Category<select id="l-cat"></select></label>
+        <label>Box size<select id="l-size"><option value="s">Small and light (under 1 lb, about 8 x 6 x 2 in)</option><option value="m" selected>Shoebox-ish (2 lb, 12 x 10 x 4 in)</option><option value="l">Big box (6 lb, 16 x 12 x 8 in)</option></select></label>
+      </form>
+      <div>
+        <p class="vt" id="l-v"></p>
+        <div class="res" id="l-out" aria-live="polite"></div>
+        <p class="note">Assumes no sales tax on your purchase, a $7 label when you ship it yourself, $0.40 a pound to send it to Amazon or Walmart, one month of storage, and Amazon's 2027 rates (from January 15, 2027). The app lets you change all of it.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.feat{background:var(--soft)}
+.fgrid{display:grid;gap:36px 56px;margin-top:36px}
+@media (min-width:760px){.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fgrid h3{font-size:30px;margin-bottom:8px}
+.fgrid p{margin:0;color:var(--mute);max-width:46ch}
+.fgrid .k{display:inline-block;font:800 17px/1 "Barlow Condensed",Inter,sans-serif;background:var(--band);color:#111;padding:6px 10px 5px;margin-bottom:12px}
+</style>
+<section class="band feat">
+  <div class="wrap">
+    <h2>Built for the clearance aisle.</h2>
+    <div class="fgrid">
+      <div><span class="k">Five channels</span><h3>Amazon FBA, Amazon FBM, Walmart WFS, Walmart and eBay, side by side.</h3><p>One check ranks every channel by profit and ROI, so you see when Walmart's fulfillment beats FBA or when shipping it yourself on eBay wins.</p></div>
+      <div><span class="k">Scan</span><h3>Scan the barcode and look it up in one tap.</h3><p>Point your phone at the UPC and Endcap fills it in, opens the item on Amazon, Walmart and eBay sold listings, and fills in the size and category of anything you have checked before.</p></div>
+      <div><span class="k">Buy or pass</span><h3>Set your rules once. Get a straight answer in the store.</h3><p>Pick your minimum ROI and profit per unit. Every check says BUY, MAYBE or PASS, shows the highest shelf price that still clears your rules, and lets you drag the selling price to find breakeven.</p></div>
+      <div><span class="k">True cost</span><h3>Sales tax, cashback, inbound shipping, prep and storage, all counted.</h3><p>Endcap builds your landed cost per unit and the full fee stack, including Amazon's 3.5% fuel and logistics surcharge and Walmart's under-$10 surcharge.</p></div>
+      <div><span class="k">Inventory</span><h3>Track units, not just items.</h3><p>Save a buy straight from a check or import your old spreadsheet, record sales a few units at a time, keep receipt numbers for proof of purchase, and see which stores actually pay off.</p></div>
+      <div><span class="k">Tax time</span><h3>Your year, laid out the way Schedule C asks.</h3><p>Cost of goods, marketplace fees, shipping and prep, supplies, your Amazon plan and sourcing miles at the IRS rate for each trip's date, with a 1099-K watch per marketplace.</p></div>
+      <div><span class="k">Share</span><h3>Every find can be a post.</h3><p>Turn any deal into a shelf-label picture for TikTok, Instagram or the group chat, with or without the product name and store.</p></div>
+      <div><span class="k">Offline</span><h3>Add it to your home screen. It works with no signal.</h3><p>Back corners of big-box stores have terrible reception. Endcap does all its math on your phone, so the answer is instant either way.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.show{background:#111;color:#fff;overflow:hidden}
+.sgrid{display:grid;gap:34px;align-items:center}
+@media (min-width:860px){.sgrid{grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:64px}}
+.show p{color:#c9c9cf;max-width:48ch;margin:16px 0 0}
+.show img{display:block;width:100%;max-width:420px;height:auto;margin:0 auto;border-radius:14px;transform:rotate(2deg);box-shadow:0 30px 60px rgba(0,0,0,.5)}
+.show .btn{margin-top:24px;background:#ffd400;color:#111}
+.vs .sub{color:var(--mute);margin:12px 0 0;max-width:62ch}
+.tbl{overflow-x:auto;margin-top:28px;-webkit-overflow-scrolling:touch}
+.vs table{width:100%;min-width:620px;border-collapse:collapse;font-size:15px}
+.vs th,.vs td{text-align:left;padding:13px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+.vs thead th{font:800 22px/1.05 "Barlow Condensed",Inter,sans-serif;border-bottom:3px solid var(--ink)}
+.vs tbody th{font-weight:600;width:32%}
+.vs .me{background:var(--soft)}
+.vs thead .me{background:var(--band);color:#111}
+.y{font-weight:700}
+.hint{display:none;font-size:13px;color:var(--mute);margin:20px 0 -16px}
+@media (max-width:700px){.hint{display:block}}
+.vs td small{display:block;color:var(--mute);font-size:13px;font-weight:400}
+</style>
+<section class="band show" aria-labelledby="show-h">
+  <div class="wrap sgrid">
+    <div>
+      <h2 id="show-h">Post the find, not a spreadsheet.</h2>
+      <p>Resellers love sharing a good flip. One tap turns any deal into a shelf-label picture with the shelf price, the online price and the profit after fees, sized for Instagram and TikTok, and you choose whether the product name and store show.</p>
+      <a class="btn" href="app.html">Make one now</a>
+    </div>
+    <img src="share-card.jpg" width="720" height="900" loading="lazy" alt="Example deal picture: BUY, building brick set found at Target, $24.99 on the shelf, sells online for $49.99, $10.85 profit each on Walmart WFS at 43% ROI">
+  </div>
+</section>
+
+<section class="band vs" aria-labelledby="vs-h">
+  <div class="wrap">
+    <h2 id="vs-h">Where Endcap fits.</h2>
+    <p class="sub">Endcap is the profit and bookkeeping side of retail arbitrage. It does not pull live Amazon data, so many sellers keep Amazon's free Seller app for prices, rank and listing restrictions and use Endcap to decide where to sell and to keep the books.</p>
+    <p class="hint" aria-hidden="true">Swipe the table to see the other apps →</p>
+    <div class="tbl" role="region" aria-label="Comparison table" tabindex="0"><table>
+      <thead><tr><th scope="col"><span class="sr">Feature</span></th><th scope="col" class="me">Endcap</th><th scope="col">Amazon Seller app</th><th scope="col">Paid scouting apps</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Price</th><td class="me y">Free, or $29 once for Pro</td><td>Free</td><td>About $10 to $70 a month</td></tr>
+        <tr><th scope="row">Compares Walmart WFS and eBay with Amazon</th><td class="me y">Yes, five channels</td><td>No, Amazon only</td><td>Mostly Amazon</td></tr>
+        <tr><th scope="row">Barcode scanner</th><td class="me y">Yes</td><td>Yes</td><td>Yes</td></tr>
+        <tr><th scope="row">Live Amazon prices, rank and restrictions</th><td class="me">No<small>You type the selling price</small></td><td>Yes</td><td>Yes</td></tr>
+        <tr><th scope="row">Inventory, profit and a Schedule C tax view</th><td class="me y">Yes, with sourcing miles</td><td>Amazon sales only</td><td>Varies</td></tr>
+        <tr><th scope="row">Needs a seller account to use</th><td class="me y">No</td><td>Yes</td><td>Usually</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<style>
+.pgrid{display:grid;gap:20px;margin-top:32px}
+@media (min-width:760px){.pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.plan{padding:28px;border-radius:12px;background:var(--soft)}
+.plan.pro{background:#111;color:#fff}
+.plan h3{font-size:34px}
+.plan .amt{font:800 56px/1 "Barlow Condensed",Inter,sans-serif;margin:14px 0 4px}
+.plan .per{font-size:15px;opacity:.8;margin:0 0 16px}
+.plan ul{padding-left:20px;margin:0 0 22px}
+.plan li{margin-bottom:6px}
+.plan .btn{background:var(--ink);color:var(--bg)}
+.plan.pro .btn{background:#ffd400;color:#111}
+.beta{margin:18px 0 0;font-weight:600}
+</style>
+<section class="band price" id="pricing">
+  <div class="wrap">
+    <h2>Free to check. One price to run the business.</h2>
+    <div class="pgrid">
+      <div class="plan"><h3>Free</h3><p class="amt">$0</p><p class="per">forever</p>
+        <ul><li>Unlimited deal checks on every channel</li><li>Track up to 25 buys</li><li>Profit dashboard and monthly chart</li><li>Backups to a file</li></ul>
+        <a class="btn" href="app.html">Open Endcap</a></div>
+      <div class="plan pro"><h3>Pro</h3><p class="amt" id="p-price">$29</p><p class="per">once, not a subscription</p>
+        <ul><li>Unlimited inventory</li><li>Tax center with Schedule C layout and 1099-K watch</li><li>Sourcing miles at the IRS rate</li><li>CSV exports for your tax software</li></ul>
+        <a class="btn" id="p-buy" href="app.html">Get Pro</a><p class="beta" id="p-beta" hidden>Endcap is in beta, so every Pro feature is free for now.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.faq{background:var(--soft)}
+.faq details{border-bottom:1px solid var(--line);padding:4px 0}
+.faq summary{cursor:pointer;font-weight:700;font-size:18px;min-height:56px;display:flex;align-items:center}
+.faq summary:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.faq details p{margin:0 0 18px;color:var(--mute);max-width:70ch}
+.qs{margin-top:24px;max-width:880px}
+footer{padding:32px max(5vw,16px);font-size:14px;color:var(--mute)}
+footer .wrap{display:grid;gap:8px}
+</style>
+<section class="band faq">
+  <div class="wrap">
+    <h2>Questions</h2>
+    <div class="qs">
+      <details><summary>Does Endcap pull prices from Amazon?</summary><p>No. Endcap does not connect to Amazon or Walmart. You scan or type the barcode, and the lookup links open the product on Amazon, Walmart and eBay sold listings in one tap, then you type the selling price you see. Many sellers pair it with a price-history tool.</p></details>
+      <details><summary>Does the scanner work on iPhone?</summary><p>It is built to work in Safari and Chrome on iPhone and Android. Tap the barcode button and allow the camera. The first scan downloads a small barcode reader, which is then saved for scans with no signal. If the camera is blocked, you can always type the number.</p></details>
+      <details><summary>How accurate are the fees?</summary><p>Amazon referral fees, the 2026 and 2027 FBA rate cards with the 3.5% surcharge, Walmart's referral schedule and WFS fees, and eBay's final value fee were checked on December 17, 2026. Endcap's WFS math matches every worked example on Walmart's own pricing pages. You can see <a href="fees-2027.html">every 2027 FBA rate next to the 2026 rate</a>. Bulky items, apparel rate cards and Amazon's holiday peak rates are flagged rather than guessed.</p></details>
+      <details><summary>Can I resell any brand I find?</summary><p>Not always. Some brands and categories need approval on Amazon and Walmart, and some brands file complaints against resellers. Check that your account can sell an item before you buy it, and keep your receipts; Endcap has a field for the receipt number on every buy.</p></details>
+      <details><summary>Can I bring my spreadsheet?</summary><p>Yes. Export your buys from Google Sheets or Excel as a CSV file, or copy the rows, and import them under More. Endcap reads common column names like product, store, date, units, cost and target price, shows you what it found, and lets you undo the import.</p></details>
+      <details><summary>Where is my data stored?</summary><p>On your device, in your browser's storage. There is no account and nothing is uploaded. Use Back up in the app before you switch phones or clear your browser.</p></details>
+      <details><summary>Is this tax advice?</summary><p>No. Endcap organizes your numbers the way Schedule C asks for them and estimates self-employment tax, but your tax software or a tax professional has the final say.</p></details>
+    </div>
+  </div>
+</section>
+<footer><div class="wrap">
+  <span>Endcap is an independent app and is not affiliated with Amazon, Walmart, eBay, Target, Costco or any brand or store mentioned.</span>
+  <span><a href="fees-2027.html" style="color:inherit">Amazon FBA fees for 2027, side by side with 2026</a></span>
+  <span>Fee rates checked December 17, 2026. Mileage rates from IRS Notice 2026-10 and Announcement 2026-11.</span>
+</div></footer>
+
+<script src="config.js"></script>
+<script src="fees.js"></script>
+<script>
+{
+  const F = window.EndcapFees, CFG = window.ENDCAP_CONFIG || {};
+  const money = v => (v < 0 ? '−' : '') + Math.abs(v).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+  const $ = id => document.getElementById(id);
+  const val = id => { const x = parseFloat($(id).value); return isFinite(x) && x > 0 ? x : 0; };
+  const ONLINE = ['fba', 'fbm', 'wfs', 'wmp', 'ebay'];
+  const RULES = { minRoi: 30, minProfit: 3 };
+  const base = { labelCost: 7, inboundPerLb: 0.4, storageMonths: 1, card: '2027', plan: 'pro', qty: 1 };
+  const bc = el => { let h = '', x = 11; for (let i = 0; i < 24; i++) { x = (x * 9301 + 49297) % 233280; h += `<i style="width:${1 + x % 3}px"></i>`; } el.innerHTML = h; };
+
+  // Hero example, computed with the same engine the app uses.
+  const ex = Object.assign({}, base, { buy: 24.99, price: 49.99, cat: 'toys', weight: 2.2, l: 12, w: 10, h: 3 });
+  const ha = F.analyze(ex, RULES, ONLINE), by = id => ha.list.find(o => o.id === id);
+  $('h-wfs').textContent = money(by('wfs').profit); $('h-fba').textContent = money(by('fba').profit); $('h-ebay').textContent = money(by('ebay').profit);
+  $('h-best').textContent = ha.best.name; $('h-roi').textContent = Math.round(ha.best.roi) + '% ROI'; $('h-verdict').textContent = { buy: 'BUY', maybe: 'MAYBE', pass: 'PASS' }[ha.verdict];
+  bc($('h-bc'));
+
+  $('l-cat').innerHTML = F.CATS.map(c => `<option value="${c.id}" ${c.id === 'toys' ? 'selected' : ''}>${c.name}</option>`).join('');
+  const SIZES = { s: { weight: 0.5, l: 8, w: 6, h: 2 }, m: { weight: 2, l: 12, w: 10, h: 4 }, l: { weight: 6, l: 16, w: 12, h: 8 } };
+  function draw() {
+    const buy = val('l-buy'), price = val('l-price');
+    if (!buy || !price) { $('l-v').textContent = ''; $('l-out').innerHTML = '<p class="note">Enter a shelf price and a selling price.</p>'; return; }
+    const d = Object.assign({}, base, SIZES[$('l-size').value], { buy, price, cat: $('l-cat').value });
+    const a = F.analyze(d, RULES, ONLINE);
+    $('l-v').innerHTML = `<span>${{ buy: 'BUY', maybe: 'MAYBE', pass: 'PASS' }[a.verdict]}</span> ${a.maxShelf > 0 ? `<small style="font:600 15px/1.3 Inter,sans-serif;display:block;margin-top:10px">Pay no more than ${money(a.maxShelf)} to clear 30% ROI and $3 a unit.</small>` : ''}`;
+    const list = a.list.filter(o => !o.blocked), max = Math.max(...list.map(o => Math.abs(o.profit)), 1);
+    $('l-out').innerHTML = list.map(o => `<div class="r ${o === a.best ? 'best' : ''}"><span>${o.name}<small>${money(o.costs.total)} fees and costs · ${o.roi == null ? '' : Math.round(o.roi) + '% ROI'}</small></span><i class="${o.profit < 0 ? 'n' : ''}" style="width:${Math.abs(o.profit) / max * 100}%"></i><b>${money(o.profit)}</b></div>`).join('');
+  }
+  $('lc').addEventListener('input', draw); $('lc').addEventListener('change', draw); draw();
+
+  if (CFG.priceLabel) $('p-price').textContent = CFG.priceLabel.replace(/\s*one-time/i, '');
+  if (CFG.gating && CFG.checkoutUrl) { $('p-buy').href = CFG.checkoutUrl; $('p-buy').target = '_blank'; $('p-buy').rel = 'noopener'; }
+  else { $('p-buy').textContent = 'Try Pro free in beta'; $('p-beta').hidden = false; }
+  if ('serviceWorker' in navigator && location.protocol === 'https:') { try { if (window.self === window.top) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {} }
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

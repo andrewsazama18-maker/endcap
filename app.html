@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Endcap app</title>
+<meta name="claude:search" content="Endcap is a retail arbitrage tool for people who buy products at big-box stores and resell them on Amazon, Walmart Marketplace and eBay. You type the shelf price, the selling price, the category and the box size, and it shows profit, ROI and a buy or pass verdict for Amazon FBA, Amazon merchant fulfilled, Walmart WFS, Walmart seller fulfilled, eBay and local sales. It also tracks inventory lots with units, sales, a profit dashboard and a tax-year summary. Looks like a shelf price tag: a bold yellow header bar, black type and a big yellow verdict tag.">
+<meta name="theme-color" content="#ffd400">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Endcap">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Endcap: a shelf tag. Yellow bar, black type, cobalt for actions. Night: the same tag under store lights off. */
+:root{color-scheme:light;--bg:#fff;--soft:#f4f3ee;--ink:#111;--mute:#5a5a62;--line:#e4e2da;--band:#ffd400;--band-ink:#111;--brand:#1f3bff;--on:#fff;--tint:#eef0ff;--tag:#ffd400;--tag-ink:#111;--loss:#c62828;--shadow:0 10px 30px rgba(17,17,17,.14)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#111114;--soft:#1c1c22;--ink:#f3f3f3;--mute:#a9a9b2;--line:#2c2c34;--band:#f0c800;--brand:#8b9bff;--on:#111114;--tint:#1d2036;--loss:#ff8a8a;--shadow:0 10px 30px rgba(0,0,0,.5)}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#111114;--soft:#1c1c22;--ink:#f3f3f3;--mute:#a9a9b2;--line:#2c2c34;--band:#f0c800;--brand:#8b9bff;--on:#111114;--tint:#1d2036;--loss:#ff8a8a;--shadow:0 10px 30px rgba(0,0,0,.5)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,h3,.cond{font-family:"Barlow Condensed",Inter,system-ui,sans-serif;font-weight:800;line-height:1.05;letter-spacing:0}
+h2{font-size:26px}
+.num,td,dd,b{font-variant-numeric:tabular-nums}
+.neg{color:var(--loss)}
+body.lock{overflow:hidden}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:6;background:var(--band);color:var(--band-ink);display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));min-height:58px}
+.logo{display:flex;align-items:center;gap:9px;color:var(--band-ink);text-decoration:none;font:800 30px/1 "Barlow Condensed",Inter,sans-serif;letter-spacing:.01em}
+.logo svg{width:28px;height:28px;flex:none}
+.top .vt{margin-left:auto;font-size:14px;font-weight:600}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;color:var(--mute);text-decoration:none;font-size:12px;font-weight:600}
+.tabs a[aria-current=page]{color:var(--ink)}
+.tabs a[aria-current=page] svg{background:var(--tag);border-radius:8px;color:var(--tag-ink)}
+.tabs svg{width:34px;height:26px;padding:1px 5px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tabs a:focus-visible{outline:2px solid var(--brand);outline-offset:-4px}
+main{max-width:1160px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right,0px)) calc(100px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+@media (min-width:900px){
+ .shell{display:grid;grid-template-columns:220px minmax(0,1fr)}
+ .tabs{position:sticky;top:58px;align-self:start;display:flex;flex-direction:column;gap:4px;border:0;border-right:1px solid var(--line);padding:18px 12px;min-height:calc(100vh - 58px)}
+ .tabs a{flex-direction:row;justify-content:flex-start;gap:10px;min-height:46px;padding:0 12px;border-radius:12px;font-size:15px}
+ .tabs a[aria-current=page]{background:var(--soft)}
+ main{padding:26px 34px 56px}
+}
+</style>
+<header class="top">
+  <a class="logo" href="#check" aria-label="Endcap">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#111"/><rect x="4" y="9" width="24" height="14" rx="2" fill="#ffd400"/><path d="M7 12v8M9 12v8M12 12v8M14 12v8" stroke="#111" stroke-width="1.4"/><path d="M18 19l3-4 2 2 3-4" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Endcap
+  </a>
+  <span class="vt" id="vt"></span>
+</header>
+
+<div class="shell">
+<nav class="tabs" aria-label="Sections">
+  <a href="#check" data-v="check"><svg viewBox="0 0 24 24"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><path d="M8 8v8M11 8v8M14 8v8M17 8v8"/></svg>Check</a>
+  <a href="#stock" data-v="stock"><svg viewBox="0 0 24 24"><path d="M3 8.5 12 4l9 4.5-9 4.5z"/><path d="M3 8.5V16l9 4.5 9-4.5V8.5"/><path d="M12 13v7.5"/></svg>Stock</a>
+  <a href="#profit" data-v="profit"><svg viewBox="0 0 24 24"><path d="M4 19h16"/><path d="M6 15l4-4 3 3 5-6"/><path d="M15 8h3v3"/></svg>Profit</a>
+  <a href="#taxes" data-v="taxes"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-2.5-1.6L13 21l-2.5-1.6L8 21l-2-1.3z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Taxes</a>
+  <a href="#more" data-v="more"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>More</a>
+</nav>
+
+<style>
+.note{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 12px;font-size:14px;color:var(--mute)}
+.note .sp{flex:1}
+.note.inst{background:var(--tint);color:var(--ink);padding:10px 14px;border-radius:12px}
+.linkbtn{background:none;border:0;padding:0;color:var(--brand);font:600 14px/1.4 Inter,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:32px}
+.seg{display:flex;gap:4px;padding:4px;background:var(--soft);border-radius:999px;width:fit-content;max-width:100%;overflow-x:auto}
+.seg button{flex:none;min-height:40px;padding:0 16px;border:0;border-radius:999px;background:transparent;color:var(--mute);font:600 14px/1 Inter,sans-serif;cursor:pointer}
+.seg button[aria-selected=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.seg button:focus-visible,.btn:focus-visible,.row:focus-visible,.col:focus-visible,.chip input:focus-visible+span{outline:2px solid var(--brand);outline-offset:2px}
+input,select,textarea{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:16px/1.3 Inter,sans-serif}
+textarea{min-height:64px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--brand);outline-offset:0;border-color:transparent}
+label{display:block;font-size:14px;font-weight:600;margin:0 0 12px}
+label>input,label>select,label>textarea{margin-top:5px;font-weight:400}
+.pre{position:relative}
+.pre input{padding-left:26px}
+.pre::before{content:"$";position:absolute;left:12px;bottom:12px;color:var(--mute);font-weight:500;pointer-events:none}
+.suf{position:relative}
+.suf input{padding-right:34px}
+.suf::after{content:attr(data-suf);position:absolute;right:12px;bottom:12px;color:var(--mute);font-weight:500;pointer-events:none}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid transparent;font:600 15px/1 Inter,sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn.primary{background:var(--brand);color:var(--on)}
+.btn.ink{background:var(--ink);color:var(--bg)}
+.btn.ghost{background:var(--bg);border-color:var(--line);color:var(--ink)}
+.btn.warn{background:transparent;color:var(--loss);padding:0 8px}
+.btn.danger{background:var(--loss);color:#fff}
+.btn.sm{min-height:36px;padding:0 14px;font-size:14px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative;margin:0;font-weight:500}
+.chip input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;pointer-events:none}
+.chip span{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:999px;cursor:pointer;font-size:14px}
+.chip input:checked+span{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.check{display:flex;gap:10px;align-items:center;font-weight:500;min-height:44px}
+.check input{width:22px;height:22px;min-height:0;margin:0;accent-color:var(--brand)}
+fieldset{border:0;padding:0;margin:0 0 12px}
+legend{font-size:14px;font-weight:600;margin-bottom:6px;padding:0}
+.fine{font-size:13px;color:var(--mute);margin:8px 0}
+.fine a{color:var(--brand)}
+.sec{padding:20px 0 6px;border-top:1px solid var(--line);margin-top:18px}
+.sec h2{margin:0 0 4px}
+.sec .sub{margin:0 0 14px;color:var(--mute);font-size:14px}
+.empty{color:var(--mute);font-size:14px;margin:4px 0 12px}
+details summary{cursor:pointer}
+</style>
+
+<style>
+.ck{display:grid;gap:18px}
+@media (min-width:980px){.ck{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:start;gap:34px}.ck-out{position:sticky;top:84px}}
+.grp{margin:0 0 6px}
+.grp h3{font-size:20px;margin:6px 0 10px;display:flex;align-items:baseline;gap:10px}
+.grp h3 small{font:500 13px/1.3 Inter,sans-serif;color:var(--mute)}
+.look{display:flex;flex-wrap:wrap;gap:6px 14px;margin:-4px 0 12px;font-size:14px}
+.look a{color:var(--brand);font-weight:600}
+.upc{position:relative}
+.upc input{padding-right:62px}
+.scanbtn{position:absolute;right:5px;bottom:17px;display:inline-flex;align-items:center;justify-content:center;width:50px;height:34px;border:0;border-radius:8px;background:var(--ink);color:var(--bg);cursor:pointer}
+.scanbtn svg{width:26px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.scanbtn:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.bar-row .scanbtn{position:static;flex:none;width:48px;height:44px;border-radius:10px}
+.scan{position:relative;background:#000;border-radius:14px;overflow:hidden;aspect-ratio:4/3;margin:12px 0}
+.scan video{width:100%;height:100%;object-fit:cover;display:block}
+.scan .frame{position:absolute;left:9%;right:9%;top:28%;bottom:28%;border:3px solid #ffd400;border-radius:10px;box-shadow:0 0 0 999px rgba(0,0,0,.38)}
+.scan .frame::after{content:"";position:absolute;left:8px;right:8px;top:50%;height:2px;background:#ff3b30;animation:sweep 1.4s ease-in-out infinite alternate}
+@keyframes sweep{from{transform:translateY(-30px)}to{transform:translateY(30px)}}
+.scan.off .frame{display:none}
+.scan-msg{position:absolute;left:0;right:0;bottom:0;margin:0;padding:10px 14px;background:rgba(0,0,0,.66);color:#fff;font-size:14px;font-weight:600;text-align:center}
+.whatif{border:1px solid var(--line);border-radius:12px;padding:14px 16px 12px;margin:12px 0}
+.whatif h3{font-size:21px;margin:0}
+.wi-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.wi-top output{font:800 30px/1 "Barlow Condensed",Inter,sans-serif}
+.whatif input[type=range]{display:block;width:100%;min-height:0;height:34px;margin:6px 0 0;padding:0;border:0;background:none;accent-color:var(--ink);cursor:pointer}
+.whatif input[type=range]:focus{outline:2px solid var(--brand);outline-offset:2px}
+.wi-scale{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:-4px}
+.wi-res{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:10px 0 6px;font-size:15px;font-weight:600}
+.wi-res b{font:800 26px/1 "Barlow Condensed",Inter,sans-serif}
+.wi-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 4px}
+.wi-facts div{background:var(--soft);border-radius:10px;padding:8px 10px;font-size:13px;color:var(--mute)}
+.wi-facts b{display:block;color:var(--ink);font-size:17px}
+.shareimg{display:block;width:100%;max-width:360px;margin:12px auto;border-radius:12px;box-shadow:var(--shadow);aspect-ratio:4/5;background:var(--soft)}
+.tag{position:relative;background:var(--tag);color:var(--tag-ink);border-radius:6px;padding:18px 18px 16px;box-shadow:inset 0 -6px 0 rgba(17,17,17,.12)}
+.tag.pass{background:var(--soft);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.tag.maybe{background:#fff3b0;color:#111}
+:root[data-theme=dark] .tag.maybe{background:#5a4c00;color:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tag.maybe{background:#5a4c00;color:#fff}}
+.tag-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.verdict{font:800 clamp(56px,13vw,84px)/.85 "Barlow Condensed",Inter,sans-serif;letter-spacing:.01em}
+.tag.pass .verdict{color:var(--loss)}
+.bars{display:flex;gap:2px;height:46px;align-items:stretch;opacity:.85}
+.bars i{display:block;background:currentColor}
+.tag-p{font:800 clamp(30px,7vw,40px)/1 "Barlow Condensed",Inter,sans-serif;margin:12px 0 2px}
+.tag-s{margin:0;font-size:15px;font-weight:500}
+.goal{margin-top:12px;font-size:13px;font-weight:600}
+.goal-bar{height:10px;border-radius:999px;background:rgba(17,17,17,.16);overflow:hidden;margin-bottom:6px}
+.goal-bar i{display:block;height:100%;background:#111;border-radius:999px}
+.tag .linkbtn.rl{color:inherit;font-size:14px;min-height:0}
+.pace{margin:12px 0 0;padding:9px 12px;border-radius:6px;background:rgba(17,17,17,.08);font-size:14px;font-weight:600}
+.tag-rule{margin:12px 0 0;padding-top:10px;border-top:1px dashed currentColor;font-size:14px;font-weight:600}
+.ctable{width:100%;border-collapse:collapse;font-size:15px;margin:14px 0 6px}
+.ctable th{text-align:right;font-size:13px;font-weight:600;color:var(--mute);padding:8px 6px;border-bottom:1px solid var(--line)}
+.ctable th:first-child,.ctable td:first-child{text-align:left}
+.ctable td{text-align:right;padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.ctable td:first-child b{display:block}
+.ctable td:first-child small{display:block;color:var(--mute);font-size:12px;line-height:1.35}
+.ctable tr.best td{background:var(--tint)}
+.ctable tr.na td{color:var(--mute)}
+.lines{background:var(--soft);border-radius:12px;padding:12px 14px;margin:6px 0 10px;font-size:14px}
+.lines div{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.lines div.t{border-top:1px solid var(--line);margin-top:4px;padding-top:7px;font-weight:700}
+.adv{margin:6px 0 14px}
+.adv summary{font-weight:600;color:var(--brand);min-height:40px;display:flex;align-items:center}
+.adv summary small{color:var(--mute);font-weight:500;font-size:13px;margin-left:8px}
+.recent{list-style:none;margin:0;padding:0}
+.recent li{border-bottom:1px solid var(--line);display:flex;align-items:center;gap:4px}
+.recent li > button:first-child{flex:1}
+.trip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 4px}
+@media (min-width:700px){.trip{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.trip div{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--mute)}
+.trip b{display:block;color:var(--ink);font:800 26px/1.05 "Barlow Condensed",Inter,sans-serif}
+.recent button{width:100%;display:flex;justify-content:space-between;gap:10px;padding:10px 2px;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:48px}
+.recent small{display:block;color:var(--mute);font-size:12px}
+.pill{display:inline-block;font:800 15px/1 "Barlow Condensed",Inter,sans-serif;padding:4px 8px;border-radius:4px;background:var(--soft)}
+.pill.buy{background:var(--tag);color:var(--tag-ink)}
+.pill.pass{color:var(--loss)}
+</style>
+<main id="view" tabindex="-1"></main>
+</div>
+
+<style>
+.hero{display:grid;gap:18px;margin:16px 0 6px}
+@media (min-width:720px){.hero{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center}}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0;border-top:1px solid var(--line)}
+.kpis div{padding:12px 6px 12px 0;border-bottom:1px solid var(--line)}
+.kpis dt{font-size:13px;color:var(--mute)}
+.kpis dd{margin:2px 0 0;font:800 28px/1.1 "Barlow Condensed",Inter,sans-serif}
+.cols{display:grid;gap:0 32px}
+@media (min-width:760px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.chart{position:relative;height:210px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin-top:8px}
+.col{position:relative;height:100%;background:none;border:0;padding:0;margin:0;color:inherit;font:inherit;cursor:pointer;border-radius:6px}
+.plot{position:absolute;left:0;right:0;top:20px;bottom:24px}
+.bar{position:absolute;left:50%;transform:translateX(-50%);width:min(70%,30px);background:var(--ink)}
+.bar.up{border-radius:4px 4px 0 0}
+.bar.dn{border-radius:0 0 4px 4px;background:var(--loss)}
+.bar.now{background:var(--brand)}
+.base{position:absolute;left:0;right:0;height:1px;background:var(--mute);opacity:.5;pointer-events:none}
+.vlab{position:absolute;left:50%;transform:translateX(-50%);font-size:12px;font-weight:700;white-space:nowrap}
+.mlab{position:absolute;bottom:0;left:0;right:0;text-align:center;font-size:12px;color:var(--mute)}
+.mlab .l{display:none}
+@media (min-width:560px){.mlab .l{display:inline}.mlab .s{display:none}}
+.tip{position:fixed;z-index:40;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 10px;border-radius:8px;font-size:13px;line-height:1.35;max-width:230px;box-shadow:var(--shadow)}
+.tip[hidden]{display:none}
+.hbars{display:grid;gap:10px;margin:6px 0 12px}
+.hb{display:grid;grid-template-columns:minmax(0,8em) minmax(0,1fr) auto;align-items:center;gap:10px;font-size:14px}
+.hb-l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb-l small{display:block;color:var(--mute);font-size:12px}
+.hb-t{height:12px;background:var(--soft);border-radius:0 4px 4px 0}
+.hb-t i{display:block;height:100%;background:var(--ink);border-radius:0 4px 4px 0;min-width:2px}
+.hb-t i.n{background:var(--loss)}
+.hb-v{font-weight:700}
+details.tbl{margin:4px 0 8px;font-size:14px}
+details.tbl summary{color:var(--brand);font-weight:600;min-height:36px;display:flex;align-items:center}
+.bar-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 12px}
+.bar-row #q{flex:1 1 calc(100% - 58px);width:auto}
+.bar-row input[type=search]{flex:1 1 220px}
+.meta{font-size:14px;color:var(--mute);margin:12px 0 4px}
+.list{list-style:none;margin:0;padding:0}
+.list li{border-bottom:1px solid var(--line)}
+.row{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 2px;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:62px}
+.row:hover{background:var(--soft)}
+.stk{width:38px;text-align:center;font:800 18px/1 "Barlow Condensed",Inter,sans-serif;background:var(--soft);border-radius:6px;padding:7px 0}
+.stk.in{background:var(--tag);color:var(--tag-ink)}
+.row-t{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row-s{display:block;font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row-r{text-align:right;font-size:15px}
+.row-r small{display:block;font-size:12px;color:var(--mute)}
+.fabs{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(74px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;z-index:5}
+.fabs .btn{box-shadow:var(--shadow)}
+@media (min-width:900px){.fabs{position:sticky;bottom:24px;justify-content:flex-end;margin-top:16px}}
+.ledger{width:100%;border-collapse:collapse;font-size:15px}
+.ledger td{padding:10px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+.ledger td:nth-child(2){color:var(--mute);font-size:13px;white-space:nowrap}
+.ledger td:last-child{text-align:right;font-weight:600;white-space:nowrap}
+.ledger tr.total td{border-bottom:0;border-top:2px solid var(--ink);font-weight:800;font-size:17px}
+.ledger small{display:block;color:var(--mute);font-size:12px;font-weight:400}
+.locked{position:relative}
+.locked .ledger{filter:blur(5px);user-select:none;pointer-events:none}
+.lockcta{position:absolute;inset:40px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:16px}
+.erow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.erow small{display:block;color:var(--mute);font-size:12px}
+.icon-x{width:36px;height:36px;border-radius:50%;border:0;background:none;color:var(--mute);cursor:pointer;font-size:20px;line-height:1}
+.icon-x:hover{background:var(--soft);color:var(--loss)}
+.set{display:grid;gap:0 16px}
+@media (min-width:760px){.set{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.srcs{columns:2 240px;gap:20px;font-size:14px;padding-left:18px}
+.srcs li{margin-bottom:6px;break-inside:avoid}
+.srcs a{color:var(--brand)}
+</style>
+
+<style>
+#sheet{position:fixed;inset:0;z-index:20}
+#sheet[hidden]{display:none}
+.scrim{position:absolute;inset:0;background:rgba(10,10,14,.5)}
+.panel{position:absolute;left:0;right:0;bottom:0;max-height:92%;overflow:auto;overscroll-behavior:contain;background:var(--bg);border-radius:20px 20px 0 0;padding:22px max(18px,env(safe-area-inset-right,0px)) calc(22px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));box-shadow:var(--shadow)}
+@media (min-width:720px){.panel{left:50%;right:auto;bottom:auto;top:50%;transform:translate(-50%,-50%);width:min(600px,calc(100% - 40px));border-radius:20px;max-height:88%}}
+.panel h2{font-size:30px;margin:0 0 4px}
+.panel h2 small{display:block;font:500 14px/1.4 Inter,sans-serif;color:var(--mute);margin-top:4px}
+.panel .sub{color:var(--mute);margin:0 0 16px;font-size:15px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px}
+.actions .sp{flex:1}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;margin:12px 0}
+.facts div{padding:10px 0;border-bottom:1px solid var(--line)}
+.facts dt{font-size:13px;color:var(--mute)}
+.facts dd{margin:2px 0 0;font-weight:600}
+.prev{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline;background:var(--tag);color:var(--tag-ink);border-radius:8px;padding:12px 16px;font-weight:600}
+.prev b{font:800 30px/1 "Barlow Condensed",Inter,sans-serif}
+.ticks{padding-left:20px;margin:8px 0 14px}
+.ticks li{margin-bottom:6px}
+.price{font:800 40px/1 "Barlow Condensed",Inter,sans-serif;margin:6px 0 14px}
+.copybox{width:100%;min-height:160px;font:13px/1.4 ui-monospace,Menlo,monospace}
+#toast{position:fixed;left:50%;top:calc(66px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:14px;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);padding:10px 12px 10px 18px;border-radius:999px;font-weight:600;font-size:15px;box-shadow:var(--shadow)}
+#toast[hidden]{display:none}
+#toast button{background:none;border:0;color:var(--tag);font:700 15px/1 Inter,sans-serif;min-height:34px;padding:0 6px;cursor:pointer}
+@media (min-width:900px){#toast{top:auto;bottom:28px}}
+</style>
+<style>
+.mini{position:fixed;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(66px + env(safe-area-inset-bottom,0px));z-index:5;display:flex;align-items:center;gap:12px;padding:10px 14px;border:0;border-radius:12px;background:var(--tag);color:var(--tag-ink);font:600 15px/1.2 Inter,sans-serif;text-align:left;box-shadow:var(--shadow);cursor:pointer}
+.mini[hidden]{display:none}
+.mini b{font:800 26px/1 "Barlow Condensed",Inter,sans-serif}
+.mini.pass{background:var(--ink);color:var(--bg)}
+.mini span{flex:1}
+@media (min-width:980px){.mini{display:none!important}}
+</style>
+<button class="mini" id="mini" type="button" data-act="to-result" hidden></button>
+<div id="sheet" hidden><div class="scrim" data-act="close"></div><section class="panel" role="dialog" aria-modal="true" aria-label="Details"></section></div>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<div id="tip" class="tip" role="tooltip" hidden></div>
+
+<script src="config.js"></script>
+<script src="fees.js"></script>
+<script>
+{
+'use strict';
+const CFG = Object.assign({ siteUrl: '', checkoutUrl: '', gumroadProductId: '', gating: false, freeLotLimit: 25, maxActivations: 3, priceLabel: '$29 one-time', supportEmail: '' }, window.ENDCAP_CONFIG || {});
+const F = window.EndcapFees;
+const KEY = 'endcap.v1';
+const FRAMED = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
+
+/* ---------- helpers ---------- */
+const $ = (s, el) => (el || document).querySelector(s);
+const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const n = v => { const x = parseFloat(v); return isFinite(x) ? x : 0; };
+const r2 = F.r2;
+const sum = (a, f) => r2(a.reduce((s, x) => s + f(x), 0));
+const money = (v, o) => { o = o || {}; v = Number(v) || 0; const s = Math.abs(v).toLocaleString('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: o.whole ? 0 : 2, maximumFractionDigits: o.whole ? 0 : 2 }); return (v < 0 ? '−' : (o.plus && v > 0 ? '+' : '')) + s; };
+const pct = v => (v == null || !isFinite(v) ? '—' : Math.round(v) + '%');
+const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const today = () => ymd(new Date());
+const parseD = s => { const p = String(s || today()).split('-').map(Number); return new Date(p[0], (p[1] || 1) - 1, p[2] || 1); };
+const days = (a, b) => Math.max(0, Math.round((parseD(b) - parseD(a)) / 864e5));
+const addDays = (s, k) => { const d = parseD(s); d.setDate(d.getDate() + k); return ymd(d); };
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const fmtD = s => { const d = parseD(s); return MON[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear(); };
+const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+const STORES = ['Walmart', 'Target', 'Costco', 'Sam\'s Club', 'Home Depot', 'Lowe\'s', 'Best Buy', 'Kohl\'s', 'TJ Maxx', 'Marshalls', 'Ross', 'Walgreens', 'CVS', 'Dollar General', 'Five Below', 'Big Lots', 'Walmart.com', 'Target.com', 'Amazon (online arbitrage)'];
+const EXP = { supplies: 'Boxes, tape, labels', prep: 'Prep center / polybags', software: 'Apps & subscriptions', plan: 'Amazon Professional plan', other: 'Other', mileage: 'Mileage' };
+const SHIP_LINES = /^(Your shipping label|Shipping to Amazon|Shipping to Walmart|Prep and labels)/;
+const VERDICT = { buy: 'BUY', maybe: 'MAYBE', pass: 'PASS' };
+const MARKET = { amazon: 'Amazon', walmart: 'Walmart', ebay: 'eBay', local: 'Local' };
+const ONLINE = ['fba', 'fbm', 'wfs', 'wmp', 'ebay'];
+
+/* ---------- state ---------- */
+const blankDraft = () => ({ name: '', upc: '', store: 'Walmart', buy: '', qty: 1, price: '', cat: 'toys', weight: 1, l: 10, w: 8, h: 3, fbaOverride: '', hazmat: false });
+const blank = () => ({
+  v: 1, lots: [], expenses: [], checks: [], sample: false,
+  settings: { minRoi: 30, minProfit: 3, taxPct: 0, cashbackPct: 0, plan: 'pro', card: '2027', inboundPerLb: 0.4, prepPerUnit: 0, labelCost: 7, storageMonths: 1, buyerTaxPct: 0, goal: 1000, mileage: '', license: null },
+  draft: blankDraft()
+});
+let S = blank();
+let storageOK = true;
+const UI = { range: 'month', filter: 'all', q: '', sort: 'new', year: today().slice(0, 4) };
+let VIEW = 'check';
+
+function load() { try { const raw = localStorage.getItem(KEY); return raw ? JSON.parse(raw) : null; } catch (e) { storageOK = false; return null; } }
+function migrate(d) {
+  const b = blank();
+  if (!d || typeof d !== 'object' || !Array.isArray(d.lots)) return b;
+  d.expenses = Array.isArray(d.expenses) ? d.expenses : [];
+  d.checks = Array.isArray(d.checks) ? d.checks : [];
+  d.settings = Object.assign(b.settings, d.settings || {});
+  d.draft = Object.assign(blankDraft(), d.draft || {});
+  d.lots.forEach(l => { l.sales = Array.isArray(l.sales) ? l.sales : []; l.qty = Math.max(1, Math.round(n(l.qty))); l.unitCost = n(l.unitCost); });
+  return d;
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); storageOK = true; } catch (e) { storageOK = false; } }
+let saveT = null;
+const saveSoon = () => { clearTimeout(saveT); saveT = setTimeout(save, 300); };
+
+/* ---------- pro ---------- */
+const isPro = () => !CFG.gating || !!(S.settings.license && S.settings.license.ok);
+const canAdd = () => isPro() || S.lots.length < CFG.freeLotLimit;
+
+/* ---------- deal math ---------- */
+const rules = () => ({ minRoi: n(S.settings.minRoi), minProfit: n(S.settings.minProfit) });
+function dealFrom(src) {
+  const s = S.settings;
+  return { buy: n(src.buy), qty: Math.max(1, Math.round(n(src.qty)) || 1), taxPct: n(s.taxPct), cashbackPct: n(s.cashbackPct), price: n(src.price), cat: src.cat || 'other', weight: n(src.weight), l: n(src.l), w: n(src.w), h: n(src.h), labelCost: n(s.labelCost), inboundPerLb: n(s.inboundPerLb), prepPerUnit: n(s.prepPerUnit), storageMonths: n(s.storageMonths), card: s.card, plan: s.plan, buyerTaxPct: n(s.buyerTaxPct), fbaOverride: n(src.fbaOverride), hazmat: !!src.hazmat };
+}
+function splitCosts(lines) {
+  let fees = 0, ship = 0;
+  lines.forEach(l => { if (SHIP_LINES.test(l.label)) ship += l.amount; else fees += l.amount; });
+  return { fees: r2(fees), ship: r2(ship) };
+}
+
+/* ---------- lots ---------- */
+const soldQty = l => l.sales.reduce((s, x) => s + x.qty, 0);
+const left = l => Math.max(0, l.qty - soldQty(l));
+const saleProfit = (l, s) => r2(s.qty * (s.price - s.fees - s.ship - l.unitCost));
+const lotProfit = l => r2(l.sales.reduce((t, s) => t + saleProfit(l, s), 0));
+const allSales = () => S.lots.flatMap(l => l.sales.map(s => ({ lot: l, s })));
+const inRange = (d, r) => r === 'all' || (r === 'month' ? d.slice(0, 7) === today().slice(0, 7) : d.slice(0, 4) === today().slice(0, 4));
+const mRate = d => n(S.settings.mileage) > 0 ? n(S.settings.mileage) : F.mileageRate(d);
+const expAmt = e => e.cat === 'mileage' ? r2(n(e.miles) * mRate(e.date)) : n(e.amount);
+
+function stats(r) {
+  const rows = allSales().filter(x => inRange(x.s.date, r));
+  const units = rows.reduce((t, x) => t + x.s.qty, 0);
+  const revenue = sum(rows, x => x.s.qty * x.s.price);
+  const fees = sum(rows, x => x.s.qty * x.s.fees);
+  const ship = sum(rows, x => x.s.qty * x.s.ship);
+  const cogs = sum(rows, x => x.s.qty * x.lot.unitCost);
+  const profit = r2(revenue - fees - ship - cogs);
+  const stockUnits = S.lots.reduce((t, l) => t + left(l), 0);
+  const stockValue = sum(S.lots, l => left(l) * l.unitCost);
+  const dayUnits = rows.reduce((t, x) => t + days(x.lot.bought, x.s.date) * x.s.qty, 0);
+  return { rows, units, revenue, fees, ship, cogs, profit, stockUnits, stockValue, roi: cogs > 0 ? profit / cogs * 100 : null, avgDays: units ? dayUnits / units : 0 };
+}
+
+/* ---------- views ---------- */
+const VIEWS = { check: viewCheck, stock: viewStock, profit: viewProfit, taxes: viewTaxes, more: viewMore };
+const TITLES = { check: 'Deal check', stock: 'Inventory', profit: 'Profit', taxes: 'Taxes & expenses', more: 'Settings & data' };
+
+function render() {
+  const v = $('#view');
+  v.innerHTML = (VIEW === 'check' ? installBanner() : '') + (S.sample ? '<p class="note">Sample inventory and sales are loaded so every screen has something in it. <button class="linkbtn" data-act="clear-sample">Start fresh</button></p>' : '') + (storageOK ? '' : '<p class="note">This browser is not saving right now. Use More → Back up before you close it.</p>') + VIEWS[VIEW]();
+  $$('.tabs a').forEach(a => a.setAttribute('aria-current', a.dataset.v === VIEW ? 'page' : 'false'));
+  $('#vt').textContent = TITLES[VIEW];
+  if (VIEW === 'check') { $$('#f-check input').forEach(i => { i.enterKeyHint = i.id === 'd-price' ? 'done' : 'next'; }); renderCheck(); }
+  if (VIEW === 'stock') renderList();
+  if (VIEW === 'profit') drawChart();
+}
+function route() { const h = location.hash.replace('#', ''); VIEW = VIEWS[h] ? h : 'check'; hideTip(); const m = $('#mini'); if (m) m.hidden = true; if (miniIO) miniIO.disconnect(); render(); }
+
+/* Check */
+const field = (id, label, val, cls, extra) => `<label class="${cls || ''}" ${cls === 'suf' ? `data-suf="${esc(extra)}"` : ''}>${label}<input id="${id}" type="number" inputmode="decimal" step="any" min="0" value="${esc(val)}"></label>`;
+function viewCheck() {
+  const d = S.draft, s = S.settings;
+  return `<div class="ck">
+  <form class="ck-in" id="f-check" onsubmit="return false">
+    <div class="grp"><h3>The item</h3>
+      <label>Product<input id="d-name" maxlength="90" value="${esc(d.name)}" placeholder="Building brick set, 1,500 pieces"></label>
+      <div class="g2"><div class="upc"><label>UPC or barcode<input id="d-upc" inputmode="numeric" maxlength="20" value="${esc(d.upc)}" placeholder="0 12345 67890 5"></label><button type="button" class="scanbtn" data-act="scan" aria-label="Scan a barcode with the camera" title="Scan a barcode">${SCAN_ICON}</button></div>
+      <label>Store<input id="d-store" list="dl-store" maxlength="40" value="${esc(d.store)}"></label></div>
+      <div class="look" id="look"></div>
+    </div>
+    <div class="grp"><h3>Buy <small>at the store</small></h3>
+      <div class="g2">${field('d-buy', 'Shelf price', d.buy, 'pre')}${field('d-qty', 'Units', d.qty)}</div>
+      <div class="g2">${field('s-taxPct', 'Sales tax you pay', s.taxPct, 'suf', '%')}${field('s-cashbackPct', 'Cashback or discount', s.cashbackPct, 'suf', '%')}</div>
+    </div>
+    <div class="grp"><h3>Sell <small>online</small></h3>
+      <div class="g2">${field('d-price', 'It sells for', d.price, 'pre')}<label>Category<select id="d-cat">${F.CATS.map(c => `<option value="${c.id}" ${c.id === d.cat ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label></div>
+      <div class="g4">${field('d-weight', 'Weight', d.weight, 'suf', 'lb')}${field('d-l', 'Length', d.l, 'suf', 'in')}${field('d-w', 'Width', d.w, 'suf', 'in')}${field('d-h', 'Height', d.h, 'suf', 'in')}</div>
+      <p class="fine" id="tier" style="margin-top:-4px"></p>
+    </div>
+    <details class="adv" ${n(d.sales) ? 'open' : ''}><summary>How fast it sells <small>optional</small></summary>
+      <div class="g2">${field('d-sales', 'Sales a month', d.sales)}${field('d-sellers', 'Other sellers', d.sellers)}</div>
+      <p class="fine">From Keepa, the Amazon Seller app or your own history. Endcap splits the sales evenly between you and the other sellers.</p>
+    </details>
+    <details class="adv"><summary>Costs and options</summary>
+      <div class="g2">${field('s-labelCost', 'Label when you ship it yourself', s.labelCost, 'pre')}${field('s-inboundPerLb', 'Shipping to Amazon/WFS per lb', s.inboundPerLb, 'pre')}</div>
+      <div class="g2">${field('s-prepPerUnit', 'Prep per unit', s.prepPerUnit, 'pre')}${field('s-storageMonths', 'Months in storage', s.storageMonths, 'suf', 'mo')}</div>
+      <div class="g2"><label>Amazon rate card<select id="s-card"><option value="2027" ${s.card === '2027' ? 'selected' : ''}>2027 (from Jan 15, 2027)</option><option value="2026" ${s.card === '2026' ? 'selected' : ''}>2026 (until Jan 14, 2027)</option></select></label>
+      <label>Amazon plan<select id="s-plan"><option value="pro" ${s.plan === 'pro' ? 'selected' : ''}>Professional ($39.99/mo)</option><option value="individual" ${s.plan === 'individual' ? 'selected' : ''}>Individual ($0.99/item)</option></select></label></div>
+      ${field('d-fbaOverride', 'Exact FBA fee from Amazon (optional)', d.fbaOverride, 'pre')}
+      <label class="check"><input type="checkbox" id="d-hazmat" ${d.hazmat ? 'checked' : ''}> Hazmat (aerosol, batteries, chemicals)</label>
+      <p class="fine">Shipping and prep defaults are rough estimates; set your own. Changes here are saved for next time.</p>
+    </details>
+    <datalist id="dl-store">${Array.from(new Set(STORES.concat(S.lots.map(l => l.store).filter(Boolean)))).map(x => `<option value="${esc(x)}">`).join('')}</datalist>
+  </form>
+  <div class="ck-out" id="ck-out" aria-live="polite"></div>
+  </div>
+  <section class="sec"><h2>Recent checks</h2><p class="sub">Your last 12 deal checks on this device. Tap one to load it, or tap New check to keep a running total for today's trip.</p><div id="trip"></div><ul class="recent" id="recent"></ul></section>`;
+}
+function bars(seed) {
+  let x = seed || 7, h = '';
+  for (let i = 0; i < 22; i++) { x = (x * 9301 + 49297) % 233280; h += `<i style="width:${1 + (x % 3)}px"></i>`; }
+  return `<span class="bars" aria-hidden="true">${h}</span>`;
+}
+function renderCheck() {
+  const out = $('#ck-out'); if (!out) return;
+  const rec = $('#recent'); if (rec) rec.innerHTML = recentHTML();
+  const tr = $('#trip'); if (tr) tr.innerHTML = tripHTML();
+  const d = S.draft, deal = dealFrom(d);
+  const upc = String(d.upc || '').replace(/\D/g, ''), q = upc || d.name.trim();
+  $('#look').innerHTML = q ? `<span class="fine" style="margin:0">Look it up:</span><a href="https://www.amazon.com/s?k=${encodeURIComponent(q)}" target="_blank" rel="noopener">Amazon</a><a href="https://www.walmart.com/search?q=${encodeURIComponent(q)}" target="_blank" rel="noopener">Walmart</a><a href="https://www.ebay.com/sch/i.html?_nkw=${encodeURIComponent(q)}&LH_Sold=1&LH_Complete=1" target="_blank" rel="noopener">eBay sold</a><a href="https://keepa.com/#!search/1-${encodeURIComponent(q)}" target="_blank" rel="noopener">Price history</a>${upc ? `<a href="https://sellercentral.amazon.com/product-search/search?q=${upc}" target="_blank" rel="noopener" title="Opens Add products in Seller Central, which shows if approval is needed">Can I sell it?</a>` : ''}` : '';
+  const t = F.amazonTier(deal), x = F.dims(deal);
+  $('#tier').textContent = `Amazon size tier: ${t === 'small' ? 'small standard' : t === 'large' ? 'large standard' : 'bulky (enter the exact FBA fee below)'} · ${Math.round(x.dimWt * 100) / 100} lb dimensional weight · ${Math.round(x.cuft * 1000) / 1000} cu ft`;
+  if (deal.buy <= 0 || deal.price <= 0) {
+    out.innerHTML = `<div class="tag pass"><div class="tag-top"><span class="verdict" style="color:var(--mute)">?</span>${bars(3)}</div><p class="tag-p">Enter a shelf price and a selling price</p><p class="tag-s">Endcap compares Amazon FBA, Amazon merchant-fulfilled, Walmart WFS, Walmart seller-fulfilled and eBay, then tells you whether it clears your rules: ${pct(rules().minRoi)} ROI and ${money(rules().minProfit)} profit per unit.</p></div>`;
+    $('#mini').hidden = true;
+    return;
+  }
+  const a = F.analyze(deal, rules(), ONLINE);
+  const b = a.best;
+  const mini = $('#mini'); mini.className = 'mini ' + a.verdict; mini.innerHTML = `<b>${VERDICT[a.verdict]}</b><span>${money(b.profit, { plus: true })} each on ${esc(b.name)} · ${pct(b.roi)} ROI</span><span aria-hidden="true" style="flex:none">↓</span>`;
+  mini.setAttribute('aria-label', `${VERDICT[a.verdict]}: ${money(b.profit)} each on ${b.name}. Show the full result.`);
+  miniWatch();
+  out.innerHTML = `<div class="tag ${a.verdict}">
+    <div class="tag-top"><span class="verdict">${VERDICT[a.verdict]}</span>${bars(Math.round(deal.price * 100))}</div>
+    <p class="tag-p"><span class="${b.profit < 0 ? 'neg' : ''}">${money(b.profit, { plus: true })}</span> each on ${esc(b.name)}</p>
+    <p class="tag-s">${pct(b.roi)} ROI · ${pct(b.margin)} margin · you pay ${money(b.unitCost)} a unit${deal.qty > 1 ? ` · ${deal.qty} units: ${money(a.qtyProfit, { plus: true })}` : ''}</p>
+    ${paceHTML(deal)}
+    <p class="tag-rule">${a.maxShelf > 0 ? `Pay no more than ${money(a.maxShelf)} on the shelf to hit ${pct(rules().minRoi)} ROI and ${money(rules().minProfit)} profit.` : `No shelf price hits your rules at this selling price.`} <button type="button" class="linkbtn rl" data-act="rules">Change rules</button></p>
+  </div>
+  <div class="scroll"><table class="ctable"><thead><tr><th>Where you sell</th><th>Fees & costs</th><th>Profit</th><th>ROI</th></tr></thead><tbody>
+  ${a.list.map(o => o.blocked ? `<tr class="na"><td><b>${esc(o.name)}</b><small>Bulky: add the exact FBA fee</small></td><td>—</td><td>—</td><td>—</td></tr>` : `<tr class="${o === b ? 'best' : ''}"><td><b>${esc(o.name)}</b>${o.costs.note ? `<small>${esc(o.costs.note)}</small>` : ''}</td><td>${money(o.costs.total)}</td><td class="${o.profit < 0 ? 'neg' : ''}"><b>${money(o.profit)}</b></td><td>${pct(o.roi)}</td></tr>`).join('')}
+  </tbody></table></div>
+  <details class="tbl" open><summary>Where the money goes on ${esc(b.name)}</summary><div class="lines">
+    <div><span>Sale price</span><b>${money(deal.price)}</b></div>
+    ${b.costs.lines.map(l => `<div><span>${esc(l.label)}</span><b>−${money(l.amount)}</b></div>`).join('')}
+    <div><span>What you pay per unit${n(S.settings.taxPct) || n(S.settings.cashbackPct) ? ' (after tax and cashback)' : ''}</span><b>−${money(b.unitCost)}</b></div>
+    <div class="t"><span>Profit per unit</span><b class="${b.profit < 0 ? 'neg' : ''}">${money(b.profit)}</b></div>
+  </div></details>
+  ${whatIfHTML(deal, a)}
+  <div class="btns"><button class="btn ink" type="button" data-act="save-lot">Add ${deal.qty} to inventory</button><button class="btn ghost" type="button" data-act="share">Share this deal</button><button class="btn ghost" type="button" data-act="new-check">New check</button></div>
+  <p class="fine">Amazon fees use the ${esc(F.FBA[S.settings.card].label)}, checked ${fmtD(F.VERIFIED)}. Always confirm the brand isn't restricted for your account before you buy.</p>`;
+  whatIfUpdate();
+}
+let miniIO = null;
+function miniWatch() {
+  const out = $('#ck-out'), mini = $('#mini'); if (!out || !mini) return;
+  if (!('IntersectionObserver' in window)) { mini.hidden = false; return; }
+  if (miniIO) miniIO.disconnect();
+  miniIO = new IntersectionObserver(es => { mini.hidden = es[0].isIntersecting; }, { threshold: 0.15 });
+  miniIO.observe(out);
+}
+function remember(saved) {
+  const d = S.draft; if (n(d.buy) <= 0 || n(d.price) <= 0) return;
+  const a = F.analyze(dealFrom(d), rules(), ONLINE);
+  const same = S.checks.findIndex(c => c.at === today() && c.name === d.name && n(c.buy) === n(d.buy) && n(c.price) === n(d.price) && String(c.upc || '') === String(d.upc || ''));
+  const was = same > -1 ? S.checks.splice(same, 1)[0] : null;
+  S.checks.unshift(Object.assign({}, d, { at: today(), verdict: a.verdict, saved: !!saved || !!(was && was.saved) }));
+  S.checks = S.checks.slice(0, 30);
+}
+function lotFrom(d) {
+  const deal = dealFrom(d), an = F.analyze(deal, rules(), ONLINE);
+  return { id: uid(), created: new Date().toISOString(), name: String(d.name || '').trim() || 'Unnamed item', upc: d.upc || '', store: d.store || '', bought: today(), qty: deal.qty, unitCost: F.unitCost(deal), price: deal.price, cat: deal.cat, weight: deal.weight, l: deal.l, w: deal.w, h: deal.h, channel: an.best.id, receipt: '', notes: '', sales: [] };
+}
+function tripStats() {
+  const td = S.checks.map((c, i) => ({ c, i })).filter(x => x.c.at === today());
+  const rows = td.map(x => { const deal = dealFrom(x.c), a = F.analyze(deal, rules(), ONLINE); return Object.assign(x, { deal, a }); });
+  const buys = rows.filter(r => r.a.verdict === 'buy');
+  return { rows, buys, cost: r2(buys.reduce((t, r) => t + F.unitCost(r.deal) * r.deal.qty, 0)), profit: r2(buys.reduce((t, r) => t + r.a.qtyProfit, 0)), unsaved: buys.filter(r => !r.c.saved) };
+}
+function addTrip() {
+  const t = tripStats(); if (!t.unsaved.length) return;
+  if (CFG.gating && !isPro() && S.lots.length + t.unsaved.length > CFG.freeLotLimit) return openSheet(proSheet(`Free covers ${CFG.freeLotLimit} buys. Go unlimited with Pro.`), 'Endcap Pro');
+  const added = t.unsaved.map(r => { const l = lotFrom(r.c); S.lots.push(l); r.c.saved = true; return { l, c: r.c }; });
+  const units = added.reduce((u, x) => u + x.l.qty, 0);
+  commit(`Added ${added.length} buys (${units} units) to inventory`, () => { const ids = new Set(added.map(x => x.l.id)); S.lots = S.lots.filter(l => !ids.has(l.id)); added.forEach(x => { x.c.saved = false; }); commit('Removed'); });
+}
+function recentHTML() {
+  if (!S.checks.length) return '<li class="empty" style="border:0">Checks you save to inventory or start over from show up here.</li>';
+  return S.checks.slice(0, 12).map((c, i) => `<li><button data-act="load-check" data-i="${i}"><span><b>${esc(c.name || 'Unnamed item')}</b><small>${esc(c.store || '')} · buy ${money(c.buy)} · sell ${money(c.price)} · ${fmtD(c.at)}${c.saved ? ' · in inventory' : ''}</small></span><span class="pill ${c.verdict}">${VERDICT[c.verdict]}</span></button><button class="icon-x" data-act="del-check" data-i="${i}" aria-label="Remove this check">×</button></li>`).join('');
+}
+function tripHTML() {
+  const t = tripStats(); if (!t.rows.length) return '';
+  return `<div class="trip" aria-label="Today's trip"><div><b>${t.rows.length}</b>checked today</div><div><b>${t.buys.length}</b>say BUY</div><div><b>${money(t.cost)}</b>to buy them all</div><div><b class="${t.profit < 0 ? 'neg' : ''}">${money(t.profit, { plus: true })}</b>projected profit</div></div>
+  ${t.unsaved.length ? `<div class="btns"><button class="btn ink sm" data-act="add-trip">Add ${t.unsaved.length} BUY${t.unsaved.length > 1 ? 's' : ''} to inventory</button></div>` : ''}`;
+}
+
+/* Stock */
+function viewStock() {
+  return `<div class="bar-row"><input id="q" type="search" placeholder="Search product, UPC, store" aria-label="Search inventory" value="${esc(UI.q)}"><button type="button" class="scanbtn" data-act="scan-find" aria-label="Scan a barcode to find it in inventory" title="Scan to find">${SCAN_ICON}</button>
+    <select id="sort" aria-label="Sort" style="width:auto">${[['new', 'Newest first'], ['old', 'Oldest first'], ['left', 'Most units left'], ['profit', 'Most profit'], ['name', 'Name A–Z']].map(([k, t]) => `<option value="${k}" ${UI.sort === k ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+  <div class="seg" role="tablist" aria-label="Filter">${[['all', 'All'], ['in', 'In stock'], ['out', 'Sold out']].map(([k, t]) => `<button role="tab" aria-selected="${UI.filter === k}" data-act="filter" data-v="${k}">${t}</button>`).join('')}</div>
+  <p class="meta" id="meta"></p><ul class="list" id="list"></ul>
+  <div class="fabs"><button class="btn ink" data-act="add-lot">+ Add a buy</button></div>`;
+}
+function filtered() {
+  const q = UI.q.trim().toLowerCase();
+  const list = S.lots.filter(l => (UI.filter === 'all' || (UI.filter === 'in' ? left(l) > 0 : left(l) === 0)) && (!q || [l.name, l.upc, l.store, l.notes].join(' ').toLowerCase().includes(q)));
+  const key = l => (l.bought || '') + (l.created || '');
+  const by = { new: (a, b) => key(b).localeCompare(key(a)), old: (a, b) => key(a).localeCompare(key(b)), left: (a, b) => left(b) - left(a), profit: (a, b) => lotProfit(b) - lotProfit(a), name: (a, b) => a.name.localeCompare(b.name) };
+  return list.sort(by[UI.sort] || by.new);
+}
+function lotRow(l) {
+  const lf = left(l), p = lotProfit(l);
+  return `<li><button class="row" data-act="open" data-id="${l.id}"><span class="stk ${lf ? 'in' : ''}" title="${lf} of ${l.qty} left">${lf}</span><span><span class="row-t">${esc(l.name)}</span><span class="row-s">${esc([l.store, fmtD(l.bought), `${money(l.unitCost)} each`].join(' · '))}</span></span><span class="row-r"><b class="${p < 0 ? 'neg' : ''}">${l.sales.length ? money(p, { plus: true }) : money(lf * l.unitCost)}</b><small>${l.sales.length ? `${soldQty(l)} of ${l.qty} sold` : `cost · ${days(l.bought, today())}d held`}</small></span></button></li>`;
+}
+function renderList() {
+  const meta = $('#meta'); if (!meta) return;
+  const list = filtered(), st = stats('all');
+  meta.textContent = `${list.length} of ${S.lots.length} buys · ${st.stockUnits} units in stock worth ${money(st.stockValue)} at cost`;
+  $('#list').innerHTML = list.map(lotRow).join('') || `<li class="empty" style="border:0;padding:16px 0">${S.lots.length ? 'Nothing matches.' : 'Nothing here yet. Run a deal check and tap Add to inventory, or add a buy here.'}</li>`;
+}
+
+/* Profit */
+function viewProfit() {
+  const r = UI.range, st = stats(r);
+  const label = { month: 'This month', year: 'This year', all: 'So far' }[r];
+  const ex = sum(S.expenses.filter(e => inRange(e.date, r)), expAmt);
+  const t = today();
+  const slow = S.lots.filter(l => left(l) > 0 && days(l.bought, t) >= 45).sort((a, b) => days(b.bought, t) - days(a.bought, t));
+  return `<div class="seg" role="tablist" aria-label="Range">${[['month', 'This month'], ['year', 'This year'], ['all', 'All time']].map(([k, x]) => `<button role="tab" aria-selected="${r === k}" data-act="range" data-v="${k}">${x}</button>`).join('')}</div>
+  <section class="hero">
+    <div class="tag"><div class="tag-top"><span class="tag-s" style="font-weight:700">${label} you made</span>${bars(st.units + 5)}</div>
+      <p class="verdict ${st.profit < 0 ? 'neg' : ''}" style="margin:6px 0 8px">${money(st.profit)}</p>
+      <p class="tag-s">${st.units} units sold · ${money(st.revenue)} in sales · ${money(st.fees)} fees · ${money(st.ship)} shipping & prep · ${money(st.cogs)} cost of goods</p>
+      <p class="tag-rule">After ${money(ex)} in expenses and mileage: ${money(st.profit - ex)}</p>${goalHTML(st)}</div>
+    <dl class="kpis">
+      <div><dt>Return on cost</dt><dd>${pct(st.roi)}</dd></div>
+      <div><dt>Avg days to sell</dt><dd>${st.units ? Math.round(st.avgDays) : '—'}</dd></div>
+      <div><dt>Units in stock</dt><dd>${st.stockUnits}</dd></div>
+      <div><dt>Cash in inventory</dt><dd>${money(st.stockValue, { whole: true })}</dd></div>
+    </dl>
+  </section>
+  <section class="sec"><h2>Profit by month</h2><p class="sub">Last 12 months, after fees, shipping and what you paid. Tap a bar for details.</p>
+    <div class="chart" id="chart" aria-label="Profit by month"></div><details class="tbl"><summary>Show as a table</summary><div id="chart-table"></div></details></section>
+  <div class="cols">
+    <section class="sec"><h2>Where it sells best</h2><p class="sub">Profit by channel, ${label.toLowerCase()}.</p>${hbars(group(st.rows, x => x.s.channel), id => F.CH[id] ? F.CH[id].name : id, 'No sales in this range yet.')}</section>
+    <section class="sec"><h2>Stores that pay off</h2><p class="sub">Return on cost by store, ${label.toLowerCase()}.</p>${hbars(group(st.rows, x => x.lot.store || 'Not set'), x => x, 'Sell a few units and your best stores show up here.', 'roi')}</section>
+  </div>
+  <section class="sec"><h2>Slow movers</h2><p class="sub">Units still in stock 45+ days after you bought them.</p>${slow.length ? `<ul class="list">${slow.slice(0, 5).map(lotRow).join('')}</ul><p class="fine">${slow.reduce((a, l) => a + left(l), 0)} units and ${money(sum(slow, l => left(l) * l.unitCost))} tied up. Consider a price drop or a second channel.</p>` : '<p class="empty">Nothing is sitting. Nice.</p>'}</section>`;
+}
+function group(rows, key) {
+  const m = new Map();
+  rows.forEach(x => { const k = key(x); const g = m.get(k) || { k, profit: 0, cost: 0, units: 0 }; g.profit = r2(g.profit + saleProfit(x.lot, x.s)); g.cost = r2(g.cost + x.s.qty * x.lot.unitCost); g.units += x.s.qty; m.set(k, g); });
+  return Array.from(m.values());
+}
+function hbars(groups, label, emptyText, mode) {
+  if (!groups.length) return `<p class="empty">${emptyText}</p>`;
+  const rows = groups.map(g => ({ ...g, v: mode === 'roi' ? (g.cost > 0 ? g.profit / g.cost * 100 : 0) : g.profit })).sort((a, b) => b.v - a.v).slice(0, 6);
+  const max = Math.max(...rows.map(x => Math.abs(x.v)), 1);
+  return `<div class="hbars">${rows.map(x => `<div class="hb"><span class="hb-l">${esc(label(x.k))}<small>${x.units} unit${x.units === 1 ? '' : 's'}</small></span><span class="hb-t"><i class="${x.v < 0 ? 'n' : ''}" style="width:${Math.abs(x.v) / max * 100}%"></i></span><span class="hb-v ${x.v < 0 ? 'neg' : ''}">${mode === 'roi' ? pct(x.v) : money(x.v, { whole: Math.abs(x.v) >= 100 })}</span></div>`).join('')}</div>`;
+}
+function monthSeries() {
+  const d = parseD(today()), out = [];
+  for (let k = 11; k >= 0; k--) {
+    const m = new Date(d.getFullYear(), d.getMonth() - k, 1), key = ymd(m).slice(0, 7);
+    const rows = allSales().filter(x => x.s.date.slice(0, 7) === key);
+    out.push({ label: MON[m.getMonth()], year: m.getFullYear(), v: r2(rows.reduce((t, x) => t + saleProfit(x.lot, x.s), 0)), units: rows.reduce((t, x) => t + x.s.qty, 0) });
+  }
+  return out;
+}
+function drawChart() {
+  const el = $('#chart'); if (!el) return;
+  const data = monthSeries();
+  const P = Math.max(0, ...data.map(x => x.v)), N = Math.max(0, ...data.map(x => -x.v)), top = P / ((P + N) || 1) * 100;
+  const maxI = data.reduce((b, x, i) => x.v > data[b].v ? i : b, 0);
+  el.innerHTML = data.map((x, i) => {
+    const h = x.v >= 0 ? (P ? x.v / P * top : 0) : (N ? -x.v / N * (100 - top) : 0), now = i === 11, barTop = x.v >= 0 ? top - h : top;
+    const lab = (i === maxI && x.v > 0) || now;
+    return `<button class="col" type="button" data-i="${i}" aria-label="${x.label} ${x.year}: ${money(x.v)} profit from ${x.units} units"><span class="plot"><span class="bar ${x.v >= 0 ? 'up' : 'dn'} ${now ? 'now' : ''}" style="top:${barTop}%;height:${Math.max(h, x.v ? 1.2 : 0)}%"></span>${lab ? `<span class="vlab" style="top:calc(${x.v >= 0 ? barTop : top + h}% ${x.v >= 0 ? '- 18px' : '+ 4px'})">${money(x.v, { whole: true })}</span>` : ''}</span><span class="mlab"><span class="s">${x.label[0]}</span><span class="l">${x.label}</span></span></button>`;
+  }).join('') + `<span class="base" style="top:calc(20px + (100% - 44px) * ${top / 100})"></span>`;
+  el._data = data;
+  $('#chart-table').innerHTML = `<table class="ledger"><tbody>${data.map(x => `<tr><td>${x.label} ${x.year}</td><td>${x.units} units</td><td class="${x.v < 0 ? 'neg' : ''}">${money(x.v)}</td></tr>`).join('')}</tbody></table>`;
+}
+let tipAt = 0;
+function showTip(target, html) {
+  const tip = $('#tip'); tip.innerHTML = html; tip.hidden = false; tipAt = Date.now();
+  const r = target.getBoundingClientRect(), t = tip.getBoundingClientRect();
+  let x = Math.max(8, Math.min(window.innerWidth - t.width - 8, r.left + r.width / 2 - t.width / 2)), y = r.top - t.height + 14;
+  if (y < 8) y = r.bottom + 8;
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+}
+function hideTip() { const t = $('#tip'); if (t) t.hidden = true; }
+function colTip(btn) { const d = $('#chart')._data[+btn.dataset.i]; showTip(btn.querySelector('.bar') || btn, `<b>${d.label} ${d.year}</b><br>${money(d.v)} profit · ${d.units} unit${d.units === 1 ? '' : 's'}`); }
+
+/* Taxes */
+function years() {
+  const ys = new Set([today().slice(0, 4)]);
+  allSales().forEach(x => ys.add(x.s.date.slice(0, 4)));
+  S.expenses.forEach(e => ys.add(e.date.slice(0, 4)));
+  return Array.from(ys).sort().reverse();
+}
+function taxYear(y) {
+  const rows = allSales().filter(x => x.s.date.slice(0, 4) === y);
+  const ex = S.expenses.filter(e => e.date.slice(0, 4) === y);
+  const cat = c => sum(ex.filter(e => e.cat === c), expAmt);
+  const t = { rows, ex,
+    gross: sum(rows, x => x.s.qty * x.s.price), cogs: sum(rows, x => x.s.qty * x.lot.unitCost), fees: sum(rows, x => x.s.qty * x.s.fees), ship: sum(rows, x => x.s.qty * x.s.ship),
+    supplies: cat('supplies'), mileage: cat('mileage'), miles: ex.filter(e => e.cat === 'mileage').reduce((s, e) => s + n(e.miles), 0),
+    other: r2(cat('prep') + cat('software') + cat('plan') + cat('other')),
+    stock: sum(S.lots.filter(l => l.bought.slice(0, 4) <= y), l => left(l) * l.unitCost) };
+  t.net = r2(t.gross - t.cogs - t.fees - t.ship - t.supplies - t.mileage - t.other);
+  t.se = F.seTax(t.net);
+  return t;
+}
+function viewTaxes() {
+  const y = UI.year, t = taxYear(y), locked = !isPro();
+  const mk = new Map();
+  t.rows.forEach(x => { const m = F.CH[x.s.channel] ? F.CH[x.s.channel].market : 'local'; if (m === 'local') return; const g = mk.get(m) || { gross: 0, units: 0 }; g.gross += x.s.qty * x.s.price; g.units += x.s.qty; mk.set(m, g); });
+  const plats = Array.from(mk.entries()).sort((a, b) => b[1].gross - a[1].gross);
+  return `<div class="seg" role="tablist" aria-label="Tax year">${years().map(k => `<button role="tab" aria-selected="${y === k}" data-act="year" data-v="${k}">${k}</button>`).join('')}</div>
+  <section class="sec ${locked ? 'locked' : ''}" style="border-top:0;margin-top:6px"><h2>${y} for your taxes</h2><p class="sub">Your reselling year, laid out the way Schedule C (Form 1040) asks for it.</p>
+  <table class="ledger"><tbody>
+    <tr><td>Gross sales<small>${t.rows.reduce((a, x) => a + x.s.qty, 0)} units sold</small></td><td>Line 1</td><td>${money(t.gross)}</td></tr>
+    <tr><td>Cost of goods sold<small>What you paid for the units you sold, tax included</small></td><td>Line 4</td><td>−${money(t.cogs)}</td></tr>
+    <tr><td>Marketplace fees<small>Referral, FBA and WFS fulfillment, storage</small></td><td>Line 10</td><td>−${money(t.fees)}</td></tr>
+    <tr><td>Shipping and prep<small>Labels, inbound shipping, prep</small></td><td>Line 27a</td><td>−${money(t.ship)}</td></tr>
+    <tr><td>Supplies</td><td>Line 22</td><td>−${money(t.supplies)}</td></tr>
+    <tr><td>Mileage<small>${Math.round(t.miles)} sourcing miles at the IRS rate for each trip's date</small></td><td>Line 9</td><td>−${money(t.mileage)}</td></tr>
+    <tr><td>Other expenses<small>Apps, Amazon plan, prep center</small></td><td>Line 27a</td><td>−${money(t.other)}</td></tr>
+    <tr class="total"><td>Net profit</td><td>Line 31</td><td class="${t.net < 0 ? 'neg' : ''}">${money(t.net)}</td></tr>
+    <tr><td>Rough self-employment tax<small>15.3% of 92.35% of net profit, once it reaches $400</small></td><td>SE</td><td>${money(t.se)}</td></tr>
+    <tr><td>Inventory still on hand<small>At cost; it counts when it sells, not when you buy it</small></td><td>Part III</td><td>${money(t.stock)}</td></tr>
+  </tbody></table>
+  ${locked ? '<div class="lockcta"><p><b>The tax center is part of Endcap Pro.</b></p><button class="btn primary" data-act="pro">See Pro</button></div>' : ''}
+  <p class="fine">Line numbers show where each total usually goes. Not tax advice; check with your tax software or a tax pro. If you buy tax-exempt with a resale certificate, set sales tax to 0% on the Check screen.</p></section>
+  <section class="sec"><h2>1099-K watch</h2><p class="sub">${esc(F.FORM_1099K)}</p>
+  ${plats.length ? `<div class="hbars">${plats.map(([m, g]) => { const w = Math.min(100, Math.max(g.gross / 20000, g.units / 200) * 100); return `<div class="hb"><span class="hb-l">${esc(MARKET[m])}<small>${g.units} of 200 sales</small></span><span class="hb-t"><i style="width:${w}%"></i></span><span class="hb-v">${money(g.gross, { whole: true })}</span></div>`; }).join('')}</div>` : '<p class="empty">No marketplace sales in this year yet.</p>'}</section>
+  <section class="sec"><h2>Expenses & sourcing miles</h2><p class="sub">Supplies, apps, your Amazon plan, and every drive to the store. Mileage uses ${y === '2026' ? '72.5¢ a mile through June 30 and 76¢ from July 1' : `${Math.round(F.mileageRate(y + '-06-01') * 1000) / 10}¢ a mile`}.</p>
+  <div class="btns"><button class="btn ghost sm" data-act="add-exp">+ Expense</button><button class="btn ghost sm" data-act="add-miles">+ Sourcing trip</button></div>
+  ${t.ex.length ? t.ex.slice().sort((a, b) => b.date.localeCompare(a.date)).map(e => `<div class="erow"><span>${esc(e.cat === 'mileage' ? `${n(e.miles)} miles` : EXP[e.cat] || 'Other')}<small>${fmtD(e.date)}${e.note ? ' · ' + esc(e.note) : ''}</small></span><b>${money(expAmt(e))}</b><button class="icon-x" data-act="del-exp" data-id="${e.id}" aria-label="Delete expense">×</button></div>`).join('') : '<p class="empty">Nothing logged for this year.</p>'}</section>
+  <section class="sec"><h2>Export</h2><p class="sub">Spreadsheet-ready files for your tax software or accountant.</p>
+  <div class="btns"><button class="btn ghost sm" data-act="export" data-v="sales">Sales ${y} (CSV)</button><button class="btn ghost sm" data-act="export" data-v="expenses">Expenses ${y} (CSV)</button><button class="btn ghost sm" data-act="export" data-v="inventory">Inventory (CSV)</button><button class="btn ghost sm" data-act="export" data-v="summary">Summary ${y} (CSV)</button></div></section>`;
+}
+
+/* More */
+function viewMore() {
+  const s = S.settings, lic = s.license;
+  return `<section class="sec" style="border-top:0;margin-top:0"><h2>Your buy rules</h2><p class="sub">A deal shows BUY when its best channel clears both.</p>
+    <div class="set">${field('m-minRoi', 'Minimum ROI', s.minRoi, 'suf', '%')}${field('m-minProfit', 'Minimum profit per unit', s.minProfit, 'pre')}${field('m-goal', 'Monthly profit goal', s.goal, 'pre')}</div></section>
+  <section class="sec"><h2>Defaults</h2>
+    <div class="set">${field('m-buyerTaxPct', 'Typical buyer sales tax (eBay fees)', s.buyerTaxPct, 'suf', '%')}${field('m-mileage', 'Mileage rate override ($/mile)', s.mileage)}</div>
+    <p class="fine">Sales tax, cashback, shipping, prep, storage, rate card and Amazon plan live on the Check screen under Costs and options. Everything saves as you type.</p></section>
+  <section class="sec"><h2>Endcap Pro</h2>${!CFG.gating ? '<p class="sub">Everything is unlocked while Endcap is in beta.</p>' : lic && lic.ok ? `<p class="sub">Unlocked${lic.email ? ' for ' + esc(lic.email) : ''}.</p><button class="btn ghost sm" data-act="unlicense">Remove key from this device</button>` : `<p class="sub">Free covers deal checks and ${CFG.freeLotLimit} inventory buys. Pro adds unlimited inventory, the tax center and exports.</p><button class="btn primary" data-act="pro">See Pro</button>`}</section>
+  <section class="sec"><h2>Back up and restore</h2><p class="sub">Your data lives on this device only. Back it up now and then, and before you switch phones.</p>
+    <div class="btns"><button class="btn ghost sm" data-act="backup">Back up</button><label class="btn ghost sm" style="margin:0">Import buys from a spreadsheet<input type="file" id="i-csv" accept=".csv,.tsv,.txt,text/csv" hidden></label><button class="btn ghost sm" data-act="paste-csv">Paste spreadsheet rows</button><label class="btn ghost sm" style="margin:0">Restore from file<input type="file" id="m-file" accept=".json,application/json" hidden></label><button class="btn ghost sm" data-act="paste-restore">Paste a backup</button></div>
+    <div class="btns">${S.sample ? '' : '<button class="btn ghost sm" data-act="load-sample">Load sample data</button>'}<button class="btn warn sm" data-act="erase">Erase everything</button></div></section>
+  <section class="sec"><h2>Put Endcap on your home screen</h2><p class="sub">iPhone: open Endcap in Safari, tap Share, then Add to Home Screen. Android: open it in Chrome, tap the menu, then Install app. It works in the store with no signal once it has loaded once.</p></section>
+  <section class="sec"><h2>Where the fees come from</h2><p class="sub">US seller fees, checked ${fmtD(F.VERIFIED)}. Amazon's 2027 rates start January 15, 2027; holiday peak rates apply until then and are not modeled.</p>
+    <ul class="srcs">${F.SOURCES.map(x => `<li><a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a></li>`).join('')}</ul>
+    <p class="fine">Not modeled: Amazon's low-inventory-level fee (most low-volume sellers are exempt), inbound placement fees, returns, and apparel rate cards. Endcap is not affiliated with Amazon, Walmart, eBay or any store, and it is not tax advice.${CFG.supportEmail ? ' Questions: ' + esc(CFG.supportEmail) : ''}</p></section>`;
+}
+
+/* ---------- sheets ---------- */
+let lastFocus = null;
+function openSheet(html, label) {
+  lastFocus = document.activeElement;
+  const sh = $('#sheet'), p = sh.querySelector('.panel');
+  p.innerHTML = html; p.setAttribute('aria-label', label || 'Details');
+  sh.hidden = false; document.body.classList.add('lock'); hideTip();
+  setTimeout(() => { const f = p.querySelector('[autofocus]') || p.querySelector('input:not([type=radio]):not([type=checkbox]),select,textarea,button'); if (f) f.focus(); }, 30);
+}
+function closeSheet() { stopScan(); $('#sheet').hidden = true; document.body.classList.remove('lock'); if (lastFocus && document.body.contains(lastFocus)) lastFocus.focus(); }
+
+function lotForm(l) {
+  const e = l || { name: '', upc: '', store: 'Walmart', bought: today(), qty: 1, unitCost: '', price: '', cat: 'toys', weight: 1, l: 10, w: 8, h: 3, channel: 'fba', receipt: '', notes: '' };
+  return `<form id="f-lot" data-id="${l ? l.id : ''}" novalidate><h2>${l ? 'Edit buy' : 'Add a buy'}</h2>
+    <label>Product<input id="l-name" maxlength="90" value="${esc(e.name)}" required autofocus></label>
+    <div class="g2"><label>UPC<input id="l-upc" maxlength="20" value="${esc(e.upc)}"></label><label>Store<input id="l-store" list="dl-store2" maxlength="40" value="${esc(e.store)}"></label></div>
+    <div class="g2"><label>Date bought<input id="l-bought" type="date" value="${esc(e.bought)}" max="${today()}"></label>${field('l-qty', 'Units bought', e.qty)}</div>
+    <div class="g2">${field('l-unitCost', 'Cost per unit (tax in)', e.unitCost, 'pre')}${field('l-price', 'Target sale price', e.price, 'pre')}</div>
+    <label>Category<select id="l-cat">${F.CATS.map(c => `<option value="${c.id}" ${c.id === e.cat ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>
+    <div class="g4">${field('l-weight', 'Weight', e.weight, 'suf', 'lb')}${field('l-l', 'L', e.l, 'suf', 'in')}${field('l-w', 'W', e.w, 'suf', 'in')}${field('l-h', 'H', e.h, 'suf', 'in')}</div>
+    <label>Receipt or order number<input id="l-receipt" maxlength="60" value="${esc(e.receipt)}" placeholder="Keep it in case a marketplace asks for proof of purchase"></label>
+    <label>Notes<textarea id="l-notes" maxlength="400">${esc(e.notes)}</textarea></label>
+    <datalist id="dl-store2">${STORES.map(x => `<option value="${esc(x)}">`).join('')}</datalist>
+    <p class="fine" id="l-err" role="alert"></p>
+    <div class="actions">${l ? `<button type="button" class="btn warn" data-act="del-lot" data-id="${l.id}">Delete</button>` : ''}<span class="sp"></span><button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn ink" type="submit">Save</button></div></form>`;
+}
+function lotDetail(l) {
+  const lf = left(l), p = lotProfit(l), d = dealFrom(Object.assign({}, l, { buy: l.unitCost }));
+  const sales = l.sales.slice().sort((a, b) => b.date.localeCompare(a.date));
+  let quick = '';
+  if (lf > 0 && n(l.price) > 0) {
+    const a = F.analyze(Object.assign(d, { taxPct: 0, cashbackPct: 0, price: n(l.price) }), rules(), ONLINE);
+    quick = `<div class="lines"><div><span>At ${money(l.price)}, each unit would make</span><span></span></div>${a.list.filter(o => !o.blocked).slice(0, 4).map(o => `<div><span>${esc(o.name)}</span><b class="${o.profit < 0 ? 'neg' : ''}">${money(o.profit, { plus: true })}</b></div>`).join('')}</div>`;
+  }
+  return `<h2>${esc(l.name)}<small>${esc([l.store, fmtD(l.bought), l.upc ? 'UPC ' + l.upc : ''].filter(Boolean).join(' · '))}</small></h2>
+    ${l.sales.length ? `<div class="prev"><span>Profit so far · ${soldQty(l)} of ${l.qty} sold</span><b class="${p < 0 ? 'neg' : ''}">${money(p, { plus: true })}</b></div>` : ''}
+    <dl class="facts"><div><dt>Units left</dt><dd>${lf} of ${l.qty}</dd></div><div><dt>Cost per unit</dt><dd>${money(l.unitCost)}</dd></div>
+    <div><dt>Target price</dt><dd>${l.price ? money(l.price) : '—'}</dd></div><div><dt>Category</dt><dd>${esc((F.CAT[l.cat] || F.CAT.other).name)}</dd></div>
+    <div><dt>In stock</dt><dd>${days(l.bought, today())} days</dd></div><div><dt>Receipt</dt><dd>${esc(l.receipt || '—')}</dd></div></dl>
+    ${l.notes ? `<p>${esc(l.notes)}</p>` : ''}${quick}
+    ${sales.length ? `<h3 style="font-size:20px;margin:14px 0 4px">Sales</h3>${sales.map(s => `<div class="erow"><span>${s.qty} × ${money(s.price)} on ${esc(F.CH[s.channel] ? F.CH[s.channel].name : s.channel)}<small>${fmtD(s.date)} · fees ${money(s.fees)} · shipping ${money(s.ship)} each${s.edited ? ' (edited)' : ''}</small></span><b class="${saleProfit(l, s) < 0 ? 'neg' : ''}">${money(saleProfit(l, s), { plus: true })}</b><button class="icon-x" data-act="del-sale" data-id="${l.id}" data-s="${s.id}" aria-label="Delete sale">×</button></div>`).join('')}` : ''}
+    <div class="actions"><button class="btn ghost sm" data-act="edit-lot" data-id="${l.id}">Edit</button>${l.sales.length ? `<button class="btn ghost sm" data-act="share-sale" data-id="${l.id}">Share</button>` : ''}<span class="sp"></span>${lf > 0 ? `<button class="btn ink" data-act="sell" data-id="${l.id}">Record a sale</button>` : '<span class="fine">Sold out</span>'}</div>`;
+}
+function saleForm(l) {
+  const lf = left(l), ch = l.channel || 'fba';
+  return `<form id="f-sale" data-id="${l.id}" data-edited="0" novalidate><h2>Record a sale<small>${esc(l.name)} · ${lf} left · ${money(l.unitCost)} each</small></h2>
+    <fieldset><legend>Sold on</legend><div class="chips">${F.CHANNELS.map(c => `<label class="chip"><input type="radio" name="ch" value="${c.id}" ${c.id === ch ? 'checked' : ''}><span>${esc(c.name)}</span></label>`).join('')}</div></fieldset>
+    <div class="g2">${field('v-qty', 'Units sold', 1)}${field('v-price', 'Sale price each', l.price || '', 'pre')}</div>
+    <label>Date sold<input id="v-date" type="date" value="${today()}" min="${esc(l.bought)}" max="${today()}"></label>
+    <div class="lines" id="v-lines"></div>
+    <div class="g2">${field('v-fees', 'Marketplace fees each', '', 'pre')}${field('v-ship', 'Shipping & prep each', '', 'pre')}</div>
+    <p class="fine" style="margin-top:-6px">Filled in from current fee rates. If your payout shows different numbers, type the real ones.</p>
+    <div class="prev" id="v-prev"></div><p class="fine" id="v-err" role="alert"></p>
+    <div class="actions"><span class="sp"></span><button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn ink" type="submit">Save sale</button></div></form>`;
+}
+function saleRead(f) {
+  return { channel: (f.querySelector('input[name=ch]:checked') || {}).value || 'fba', qty: Math.round(n($('#v-qty').value)), price: n($('#v-price').value), date: $('#v-date').value || today() };
+}
+function saleUpdate(fromCost) {
+  const f = $('#f-sale'); if (!f) return;
+  const l = S.lots.find(x => x.id === f.dataset.id), v = saleRead(f);
+  const months = Math.max(1, Math.round(days(l.bought, v.date) / 30));
+  const d = Object.assign(dealFrom(Object.assign({}, l, { buy: l.unitCost })), { price: v.price, storageMonths: months, taxPct: 0, cashbackPct: 0 });
+  const c = F.channelCosts(v.channel, d), sp = splitCosts(c.lines);
+  if (fromCost) f.dataset.edited = 1;
+  else if (f.dataset.edited !== '1') { $('#v-fees').value = v.price > 0 ? sp.fees.toFixed(2) : ''; $('#v-ship').value = v.price > 0 ? sp.ship.toFixed(2) : ''; }
+  $('#v-lines').innerHTML = c.lines.length ? c.lines.map(x => `<div><span>${esc(x.label)}</span><b>${money(x.amount)}</b></div>`).join('') + (c.note ? `<div><span>${esc(c.note)}</span><span></span></div>` : '') : '<div><span>No fees for this channel</span><b>$0.00</b></div>';
+  const each = r2(v.price - n($('#v-fees').value) - n($('#v-ship').value) - l.unitCost);
+  $('#v-prev').innerHTML = `<span>Profit · ${Math.max(1, v.qty)} unit${v.qty === 1 ? '' : 's'}</span><b class="${each < 0 ? 'neg' : ''}">${money(each * Math.max(1, v.qty), { plus: true })}</b>`;
+}
+function expenseForm(m) {
+  return `<form id="f-exp" data-kind="${m ? 'mileage' : 'expense'}" novalidate><h2>${m ? 'Log a sourcing trip' : 'Add an expense'}</h2>
+  ${m ? `<div class="g2">${field('e-miles', 'Miles driven', '')}<label>Date<input id="e-date" type="date" value="${today()}" max="${today()}"></label></div><p class="fine" id="e-calc">Uses the IRS business rate for that date.</p>`
+    : `<label>Type<select id="e-cat">${Object.entries(EXP).filter(([k]) => k !== 'mileage').map(([k, t]) => `<option value="${k}">${t}</option>`).join('')}</select></label><div class="g2">${field('e-amt', 'Amount', '', 'pre')}<label>Date<input id="e-date" type="date" value="${today()}" max="${today()}"></label></div>`}
+  <label>Note<input id="e-note" maxlength="80" placeholder="${m ? 'Walmart and Target clearance run' : 'Box of 6x6x6 shipping boxes'}"></label>
+  <p class="fine" id="e-err" role="alert"></p>
+  <div class="actions"><span class="sp"></span><button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn ink" type="submit">Save</button></div></form>`;
+}
+function proSheet(reason) {
+  return `<h2>Endcap Pro</h2>${reason ? `<p class="sub">${esc(reason)}</p>` : ''}
+    <ul class="ticks"><li>Unlimited inventory (free covers ${CFG.freeLotLimit} buys)</li><li>Tax center: Schedule C layout, 1099-K watch, sourcing miles at the IRS rate</li><li>CSV exports for tax software</li></ul>
+    <p class="price">${esc(CFG.priceLabel)}</p>
+    ${CFG.checkoutUrl ? `<p><a class="btn primary" href="${esc(CFG.checkoutUrl)}" target="_blank" rel="noopener">Get Pro</a></p>` : '<p class="fine">Checkout opens soon.</p>'}
+    <form id="f-lic" novalidate><label>Already bought? Paste your license key<input id="lic" autocomplete="off" spellcheck="false" placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX"></label>
+    <div class="actions"><span class="sp"></span><button type="button" class="btn ghost" data-act="close">Not now</button><button class="btn primary" type="submit">Unlock</button></div><p class="fine" id="lic-msg" role="status"></p></form>`;
+}
+const copySheet = (title, text, note) => `<h2>${esc(title)}</h2><p class="sub">${esc(note || 'Copy this and paste it into a spreadsheet.')}</p><textarea class="copybox" id="copy-text" readonly>${esc(text)}</textarea><div class="actions"><span class="sp"></span><button type="button" class="btn ghost" data-act="close">Done</button><button type="button" class="btn primary" data-act="copy">Copy</button></div>`;
+const confirmSheet = (title, body, act, yes) => `<h2>${esc(title)}</h2><p class="sub">${esc(body)}</p><div class="actions"><span class="sp"></span><button type="button" class="btn ghost" data-act="close" autofocus>Cancel</button><button type="button" class="btn danger" data-act="${act}">${esc(yes)}</button></div>`;
+
+/* ---------- toast ---------- */
+let toastT = null, undoFn = null;
+function toast(msg, undo) {
+  const t = $('#toast'); undoFn = undo || null;
+  t.innerHTML = `<span>${esc(msg)}</span>${undo ? '<button type="button" data-act="undo">Undo</button>' : ''}`;
+  t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; undoFn = null; }, undo ? 6000 : 2600);
+}
+function commit(msg, undo) { save(); render(); if (msg) toast(msg, undo); }
+
+/* ---------- export ---------- */
+const csv = rows => rows.map(r => r.map(v => { const s = String(v == null ? '' : v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(',')).join('\n');
+function exportText(kind, y) {
+  const t = taxYear(y);
+  if (kind === 'sales') return csv([['Date sold', 'Product', 'UPC', 'Store', 'Channel', 'Units', 'Price each', 'Fees each', 'Shipping & prep each', 'Cost each', 'Profit', 'Date bought', 'Receipt']].concat(t.rows.slice().sort((a, b) => a.s.date.localeCompare(b.s.date)).map(x => [x.s.date, x.lot.name, x.lot.upc, x.lot.store, F.CH[x.s.channel] ? F.CH[x.s.channel].name : x.s.channel, x.s.qty, x.s.price.toFixed(2), x.s.fees.toFixed(2), x.s.ship.toFixed(2), x.lot.unitCost.toFixed(2), saleProfit(x.lot, x.s).toFixed(2), x.lot.bought, x.lot.receipt || ''])));
+  if (kind === 'expenses') return csv([['Date', 'Type', 'Miles', 'Rate', 'Amount', 'Note']].concat(t.ex.slice().sort((a, b) => a.date.localeCompare(b.date)).map(e => [e.date, EXP[e.cat] || e.cat, e.cat === 'mileage' ? n(e.miles) : '', e.cat === 'mileage' ? mRate(e.date) : '', expAmt(e).toFixed(2), e.note || ''])));
+  if (kind === 'inventory') return csv([['Product', 'UPC', 'Store', 'Date bought', 'Units bought', 'Units left', 'Cost each', 'Value left at cost', 'Target price', 'Receipt']].concat(S.lots.map(l => [l.name, l.upc, l.store, l.bought, l.qty, left(l), l.unitCost.toFixed(2), (left(l) * l.unitCost).toFixed(2), l.price || '', l.receipt || ''])));
+  return csv([['Line', 'Item', 'Amount'], ['1', 'Gross sales', t.gross.toFixed(2)], ['4', 'Cost of goods sold', t.cogs.toFixed(2)], ['10', 'Marketplace fees', t.fees.toFixed(2)], ['27a', 'Shipping and prep', t.ship.toFixed(2)], ['22', 'Supplies', t.supplies.toFixed(2)], ['9', 'Mileage (' + Math.round(t.miles) + ' miles)', t.mileage.toFixed(2)], ['27a', 'Other expenses', t.other.toFixed(2)], ['31', 'Net profit', t.net.toFixed(2)], ['SE', 'Rough self-employment tax', t.se.toFixed(2)], ['', 'Inventory on hand at cost', t.stock.toFixed(2)]]);
+}
+function deliver(name, text, type) {
+  if (!FRAMED) {
+    try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); toast('Saved ' + name); return; } catch (e) { /* copy instead */ }
+  }
+  openSheet(copySheet(name, text, FRAMED ? 'Downloads are blocked in this preview, so copy it instead. On your own site this downloads as a file.' : null), name);
+}
+const backupText = () => { const c = JSON.parse(JSON.stringify(S)); c.settings.license = null; return JSON.stringify(c); };
+function restoreFrom(text) {
+  let d; try { d = JSON.parse(text); } catch (e) { return toast('That is not an Endcap backup.'); }
+  if (!d || !Array.isArray(d.lots)) return toast('That is not an Endcap backup.');
+  const prev = JSON.stringify(S), lic = S.settings.license;
+  S = migrate(d); S.settings.license = lic;
+  closeSheet(); commit(`Restored ${S.lots.length} buys`, () => { S = migrate(JSON.parse(prev)); commit('Restore undone'); });
+}
+
+/* ---------- sample data ---------- */
+function loadSample() {
+  let seed = 23; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, pick = a => a[Math.floor(rnd() * a.length)];
+  const T = today(), dom = parseD(T).getDate();
+  // name, store, shelf, price, cat, weight, l, w, h, qty
+  const C = [
+    ['LEGO Classic brick box, medium', 'Target', 24.97, 44.99, 'toys', 2.4, 15, 10, 4, 4], ['Hot Wheels 20-car gift pack', 'Walmart', 12.48, 24.99, 'toys', 1.1, 13, 10, 2, 6],
+    ['Crayola washable markers, 40 ct', 'Walmart', 6.97, 14.99, 'office', 0.9, 9, 6, 2, 8], ['Burt\'s Bees lip balm, 4 pack', 'CVS', 5.49, 12.99, 'beauty', 0.2, 6, 4, 1, 10],
+    ['Neutrogena Hydro Boost gel, 1.7 oz', 'Walgreens', 9.99, 21.49, 'beauty', 0.4, 4, 4, 3, 6], ['Nerf Elite 2.0 blaster', 'Kohl\'s', 11.99, 27.99, 'toys', 1.8, 16, 11, 3, 4],
+    ['Stanley tumbler, 30 oz', 'Target', 21.0, 38.0, 'home', 1.1, 10, 4, 4, 3], ['Hydro Flask 32 oz bottle', 'TJ Maxx', 19.99, 39.95, 'sports', 1.0, 10, 4, 4, 3],
+    ['Fisher-Price learning toy', 'Walmart', 9.0, 24.99, 'baby', 1.6, 11, 9, 5, 4], ['Melissa & Doug 100-piece puzzle', 'Ross', 6.99, 16.99, 'toys', 1.2, 12, 9, 2, 5],
+    ['OXO Good Grips measuring cups', 'Marshalls', 7.99, 17.99, 'home', 0.8, 9, 5, 3, 4], ['Rubbermaid food storage set, 20 pc', 'Walmart', 12.97, 26.99, 'home', 2.3, 13, 9, 7, 3],
+    ['Nike Dri-FIT crew socks, 6 pair', 'Kohl\'s', 13.6, 26.0, 'clothing', 0.7, 10, 7, 2, 4], ['Carhartt knit beanie', 'Home Depot', 9.99, 19.99, 'clothing', 0.2, 9, 7, 1, 6],
+    ['Trading card elite trainer box', 'Target', 49.99, 79.99, 'toys', 1.6, 9, 9, 4, 2], ['Funko vinyl figure', 'Five Below', 5.0, 14.99, 'toys', 0.4, 6, 4, 3.5, 6],
+    ['Bluetooth earbuds, clearance', 'Best Buy', 24.99, 59.99, 'electronics', 0.4, 6, 5, 2, 2], ['Phone fast-charger, 2 pack', 'Walmart', 7.0, 19.99, 'elec_acc', 0.3, 6, 4, 1.5, 5]
+  ];
+  const lots = C.map((c, k) => {
+    const age = 8 + Math.floor(rnd() * 170), bought = addDays(T, -age);
+    const unitCost = r2(c[2]);
+    const l = { id: 'x' + k + uid(), x: 1, name: c[0], upc: '', store: c[1], bought, qty: c[9], unitCost, price: c[3], cat: c[4], weight: c[5], l: c[6], w: c[7], h: c[8], channel: c[4] === 'clothing' ? 'ebay' : 'fba', receipt: 'Sample', notes: '', created: new Date(Date.now() - age * 864e5).toISOString(), sales: [] };
+    let remaining = l.qty;
+    while (remaining > 0 && rnd() < 0.78 && age > 10) {
+      const q = Math.min(remaining, 1 + Math.floor(rnd() * 2));
+      const ch = l.channel === 'ebay' ? (rnd() < 0.6 ? 'ebay' : 'fbm') : (rnd() < 0.72 ? 'fba' : pick(['wfs', 'wmp', 'ebay']));
+      let date = addDays(bought, 6 + Math.floor(rnd() * Math.min(120, age - 4)));
+      if (rnd() < 0.25 && dom > 2) { const r0 = addDays(T, -Math.floor(rnd() * (dom - 1))); if (r0 > addDays(bought, 3)) date = r0; }
+      if (date > T) date = T;
+      const price = r2(c[3] * (0.94 + rnd() * 0.1));
+      const d = Object.assign(dealFrom(Object.assign({}, l, { buy: unitCost })), { price, storageMonths: Math.max(1, Math.round(days(bought, date) / 30)), taxPct: 0, cashbackPct: 0 });
+      const sp = splitCosts(F.channelCosts(ch, d).lines);
+      l.sales.push({ id: uid(), date, channel: ch, qty: q, price, fees: sp.fees, ship: sp.ship, edited: false });
+      remaining -= q;
+    }
+    return l;
+  });
+  const ex = [{ cat: 'supplies', amount: 34.99, note: 'Boxes and tape', d: 120 }, { cat: 'plan', amount: 39.99, note: 'Amazon Professional plan', d: 60 }, { cat: 'plan', amount: 39.99, note: 'Amazon Professional plan', d: 30 }, { cat: 'supplies', amount: 18.5, note: 'Thermal labels', d: 5 }, { cat: 'software', amount: 19.95, note: 'Price history app', d: 25 }]
+    .map(e => ({ id: 'x' + uid(), x: 1, cat: e.cat, amount: e.amount, note: e.note, date: addDays(T, -e.d) }));
+  for (let k = 0; k < 10; k++) ex.push({ id: 'x' + uid(), x: 1, cat: 'mileage', miles: Math.round(8 + rnd() * 30), note: pick(['Walmart and Target clearance run', 'Kohl\'s and TJ Maxx', 'Drop-off at UPS']), date: addDays(T, -Math.floor(2 + rnd() * 170)) });
+  S.lots = S.lots.concat(lots); S.expenses = S.expenses.concat(ex); S.sample = true;
+  if (!n(S.draft.buy)) S.draft = Object.assign(blankDraft(), { name: 'Building brick set, 1,500 pieces', store: 'Target', buy: 24.99, qty: 3, price: 49.99, cat: 'toys', weight: 2.2, l: 12, w: 10, h: 3 });
+}
+
+
+/* ---------- barcode scanner ---------- */
+const SCAN_ICON = '<svg viewBox="0 0 26 20" aria-hidden="true"><path d="M1 6V2h4M21 2h4v4M25 14v4h-4M5 18H1v-4M6 6v8M9 6v8M13 6v8M16 6v8M20 6v8"/></svg>';
+const BD_URL = 'https://cdn.jsdelivr.net/npm/barcode-detector@3.2.6/dist/es/ponyfill.js';
+const SCAN_FORMATS = ['upc_a', 'upc_e', 'ean_13', 'ean_8'];
+let scanCtl = null, detectorP = null;
+function gtinOK(code) {
+  const c = String(code || '').replace(/\D/g, '');
+  if (![8, 12, 13, 14].includes(c.length)) return false;
+  let sum = 0;
+  for (let i = c.length - 2, k = 0; i >= 0; i--, k++) sum += +c[i] * (k % 2 === 0 ? 3 : 1);
+  return (10 - sum % 10) % 10 === +c[c.length - 1];
+}
+function getDetector() {
+  if (detectorP) return detectorP;
+  detectorP = (async () => {
+    if ('BarcodeDetector' in window) {
+      try { const have = await window.BarcodeDetector.getSupportedFormats(); const use = SCAN_FORMATS.filter(f => have.includes(f)); if (use.length) return new window.BarcodeDetector({ formats: use }); } catch (e) { /* fall back */ }
+    }
+    const m = await import(BD_URL);
+    m.prepareZXingModule({ overrides: { locateFile: (path, prefix) => path.endsWith('.wasm') ? `https://cdn.jsdelivr.net/npm/zxing-wasm@${m.ZXING_WASM_VERSION}/dist/reader/${path}` : prefix + path } });
+    return new m.BarcodeDetector({ formats: SCAN_FORMATS });
+  })();
+  detectorP.catch(() => { detectorP = null; });
+  return detectorP;
+}
+function scanSheet(title, sub) {
+  return `<h2>${esc(title)}<small>${esc(sub)}</small></h2>
+  <div class="scan" id="sc-box"><video id="sc-v" playsinline muted autoplay></video><div class="frame" aria-hidden="true"></div><p class="scan-msg" id="sc-msg" role="status">Starting the camera…</p></div>
+  <div class="actions"><span class="sp"></span><button type="button" class="btn ghost" data-act="close">Type it instead</button></div>`;
+}
+function stopScan() {
+  const c = scanCtl; if (!c) return;
+  c.stop = true; clearTimeout(c.timer); scanCtl = null;
+  if (c.stream) c.stream.getTracks().forEach(t => { try { t.stop(); } catch (e) { /* already stopped */ } });
+  const v = $('#sc-v'); if (v) v.srcObject = null;
+}
+async function startScan(onCode) {
+  stopScan();
+  const ctl = scanCtl = { stop: false, stream: null, timer: 0 };
+  const say = (t, off) => { const m = $('#sc-msg'); if (m) m.textContent = t; const b = $('#sc-box'); if (b && off) b.classList.add('off'); };
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return say(FRAMED ? 'The camera is not available in this preview. Scanning works when Endcap is opened on its own site or from your home screen. Type the number for now.' : 'This browser cannot open the camera. Type the number instead.', true);
+  getDetector().catch(() => {});
+  try {
+    ctl.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+  } catch (e) {
+    if (ctl.stop) return;
+    const why = e && e.name === 'NotAllowedError' ? (FRAMED ? 'The camera is blocked in this preview. Scanning works when Endcap is opened on its own site or from your home screen.' : 'Camera access was blocked. Allow the camera for this site in your browser settings, or type the number.') : e && e.name === 'NotFoundError' ? 'No camera was found on this device. Type the number instead.' : 'The camera could not start. Close other apps using it, or type the number.';
+    return say(why, true);
+  }
+  if (ctl.stop) { ctl.stream.getTracks().forEach(t => t.stop()); return; }
+  const v = $('#sc-v'); if (!v) return stopScan();
+  v.srcObject = ctl.stream;
+  try { await v.play(); } catch (e) { /* autoplay attribute covers it */ }
+  say('Loading the scanner…');
+  let det;
+  try { det = await getDetector(); } catch (e) { if (!ctl.stop) say('The scanner could not load. Check your connection, or type the number.', true); return; }
+  if (ctl.stop) return;
+  say('Hold the barcode inside the box');
+  const tick = async () => {
+    if (ctl.stop) return;
+    if (v.readyState >= 2 && v.videoWidth) {
+      try {
+        const found = await det.detect(v);
+        let hit = found.map(x => String(x.rawValue || '').replace(/\D/g, '')).find(gtinOK);
+        if (hit && hit.length === 13 && hit[0] === '0') hit = hit.slice(1);
+        if (hit && !ctl.stop) { try { navigator.vibrate && navigator.vibrate(60); } catch (e) { /* no vibration */ } stopScan(); closeSheet(); onCode(hit); return; }
+      } catch (e) { if (e && e.name === 'NotSupportedError') { say('The scanner could not load. Check your connection, or type the number.', true); return; } }
+    }
+    ctl.timer = setTimeout(tick, 140);
+  };
+  tick();
+}
+const sameCode = (a, b) => { const x = String(a || '').replace(/\D/g, '').replace(/^0+/, ''), y = String(b || '').replace(/\D/g, '').replace(/^0+/, ''); return !!x && x === y; };
+function onScanCheck(code) {
+  const d = S.draft; d.upc = code;
+  const lot = S.lots.slice().reverse().find(l => sameCode(l.upc, code)), known = lot || S.checks.find(c => sameCode(c.upc, code));
+  if (known) {
+    if (!String(d.name || '').trim()) d.name = known.name;
+    ['cat', 'weight', 'l', 'w', 'h'].forEach(k => { if (known[k] !== undefined && known[k] !== '') d[k] = known[k]; });
+    if (!n(d.price) && n(known.price)) d.price = known.price;
+  }
+  commit(known ? `Scanned ${code}. You ${lot ? 'bought' : 'checked'} this before, so its size and category are filled in.` : `Scanned ${code}`);
+  const f = known ? $('#d-buy') : $('#d-name'); if (f) f.focus();
+}
+function onScanFind(code) {
+  UI.q = code; UI.filter = 'all'; render();
+  const hits = S.lots.filter(l => sameCode(l.upc, code));
+  if (hits.length === 1) openSheet(lotDetail(hits[0]), hits[0].name);
+  else toast(hits.length ? `${hits.length} buys match ${code}` : `No buys with ${code} yet`);
+}
+
+/* ---------- monthly goal ---------- */
+function goalHTML(st) {
+  const g = n(S.settings.goal); if (UI.range !== 'month' || g <= 0) return '';
+  const p = Math.max(0, Math.min(100, st.profit / g * 100)), d = parseD(today()), dim = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+  const onPace = st.profit / d.getDate() * dim;
+  return `<div class="goal"><div class="goal-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p)}" aria-label="Progress toward your monthly profit goal"><i style="width:${p}%"></i></div>
+    <span>${pct(st.profit / g * 100)} of your ${money(g, { whole: true })} goal · on pace for about ${money(onPace, { whole: true })} this month</span></div>`;
+}
+
+/* ---------- buy rules sheet ---------- */
+function rulesSheet() {
+  const s = S.settings;
+  return `<h2>Your buy rules<small>A check says BUY when the best channel clears both, and MAYBE when it clears one.</small></h2>
+  <div class="g2">${field('r-minRoi', 'Minimum ROI', s.minRoi, 'suf', '%')}${field('r-minProfit', 'Minimum profit per unit', s.minProfit, 'pre')}</div>
+  <p class="fine">The defaults, 30% ROI and $3 a unit, are a common starting point. Raise them as your cash and storage get tighter.</p>
+  <div class="actions"><span class="sp"></span><button type="button" class="btn ink" data-act="close">Done</button></div>`;
+}
+
+/* ---------- spreadsheet import ---------- */
+let IMPORT = null;
+function parseCSV(text) {
+  text = String(text || '').replace(/^\uFEFF/, '');
+  const first = text.split(/\r?\n/, 1)[0] || '', dl = first.includes('\t') ? '\t' : ',';
+  const rows = []; let row = [], cur = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) { if (ch === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === dl) { row.push(cur); cur = ''; }
+    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cur); rows.push(row); row = []; cur = ''; }
+    else cur += ch;
+  }
+  if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
+  return rows.filter(r => r.some(c => String(c).trim() !== ''));
+}
+const num$ = v => { const x = parseFloat(String(v || '').replace(/[$,\s]/g, '')); return isFinite(x) ? x : 0; };
+function isoDate(v) {
+  const t = String(v || '').trim(); let m;
+  if ((m = t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+  if ((m = t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/))) { const y = m[3].length === 2 ? '20' + m[3] : m[3]; return `${y}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}`; }
+  return '';
+}
+function mapHeaders(h) {
+  const map = {}, rules2 = [
+    ['upc', /upc|barcode|ean|gtin/], ['receipt', /receipt|order/], ['bought', /date|bought|purchased/, /unit|qty|quantity|price|cost/], ['store', /store|source|supplier|where/],
+    ['qty', /qty|quantity|units|count/, /left|remaining|sold/], ['totalCost', /total/, /left|value|sale/], ['unitCost', /cost|paid|shelf|buy price|purchase price/, /left|value|total|ship/],
+    ['price', /target|sell|list|sale|price/, /paid|cost|shelf|buy|purchase/], ['cat', /categor/], ['notes', /note/], ['name', /product|item|title|name|description/]
+  ];
+  h.forEach((raw, i) => { const x = String(raw).toLowerCase().trim(); for (const [k, re, not] of rules2) { if (map[k] === undefined && re.test(x) && !(not && not.test(x))) { map[k] = i; break; } } });
+  return map;
+}
+function readImport(text) {
+  const rows = parseCSV(text); if (rows.length < 2) return { lots: [], skipped: 0, map: {} };
+  const map = mapHeaders(rows[0]), get = (r, k) => map[k] === undefined ? '' : String(r[map[k]] || '').trim();
+  const lots = []; let skipped = 0;
+  rows.slice(1).forEach(r => {
+    const name = get(r, 'name'), qty = Math.max(1, Math.round(num$(get(r, 'qty')) || 1));
+    let unit = num$(get(r, 'unitCost')); if (!unit && num$(get(r, 'totalCost'))) unit = num$(get(r, 'totalCost')) / qty;
+    if (!name || unit <= 0) { skipped++; return; }
+    const cv = get(r, 'cat').toLowerCase(), cat = (F.CATS.find(c => cv && (c.name.toLowerCase().startsWith(cv) || cv.startsWith(c.name.toLowerCase().split(' ')[0]))) || { id: 'other' }).id;
+    lots.push({ id: uid(), created: new Date().toISOString(), name: name.slice(0, 90), upc: get(r, 'upc').replace(/[^0-9]/g, ''), store: get(r, 'store').slice(0, 40), bought: isoDate(get(r, 'bought')) || today(), qty, unitCost: r2(unit), price: num$(get(r, 'price')) ? r2(num$(get(r, 'price'))) : '', cat, weight: 1, l: 10, w: 8, h: 3, channel: 'fba', receipt: get(r, 'receipt').slice(0, 60), notes: get(r, 'notes').slice(0, 400), sales: [] });
+  });
+  return { lots, skipped, map };
+}
+function importSheet(text) {
+  IMPORT = readImport(text);
+  const L = IMPORT.lots, names = { name: 'Product', upc: 'UPC', store: 'Store', bought: 'Date bought', qty: 'Units', unitCost: 'Cost each', totalCost: 'Total cost', price: 'Target price', cat: 'Category', receipt: 'Receipt', notes: 'Notes' };
+  const found = Object.keys(IMPORT.map).map(k => names[k]).filter(Boolean).join(', ');
+  if (!L.length) return `<h2>Nothing to import</h2><p class="sub">Endcap needs a header row with at least a product name and a cost per unit (or a total cost and units).${found ? ' It found these columns: ' + esc(found) + '.' : ''}</p><div class="actions"><span class="sp"></span><button type="button" class="btn ghost" data-act="close">Close</button></div>`;
+  return `<h2>Import ${L.length} buy${L.length > 1 ? 's' : ''}<small>Columns found: ${esc(found)}</small></h2>
+  <div class="lines">${L.slice(0, 5).map(l => `<div><span>${esc(l.name)}<small style="display:block;color:var(--mute)">${l.qty} × ${money(l.unitCost)}${l.store ? ' · ' + esc(l.store) : ''} · ${fmtD(l.bought)}</small></span><b>${money(l.qty * l.unitCost)}</b></div>`).join('')}${L.length > 5 ? `<div><span>and ${L.length - 5} more</span><span></span></div>` : ''}</div>
+  ${IMPORT.skipped ? `<p class="fine">${IMPORT.skipped} row${IMPORT.skipped > 1 ? 's were' : ' was'} skipped because the name or cost was missing.</p>` : ''}
+  <p class="fine">Size and weight start at 1 lb and 10 × 8 × 3 in. Edit a buy to set its real size before you record sales.</p>
+  <div class="actions"><span class="sp"></span><button type="button" class="btn ghost" data-act="close">Cancel</button><button type="button" class="btn ink" data-act="do-import">Import</button></div>`;
+}
+
+/* ---------- sell-through pace ---------- */
+function paceHTML(deal) {
+  const ms = n(S.draft.sales); if (ms <= 0) return '';
+  const sellers = Math.max(0, Math.round(n(S.draft.sellers))), share = ms / (sellers + 1), months = deal.qty / share;
+  const shareTxt = share < 1 ? share.toFixed(1) : String(Math.round(share));
+  const when = months < 1 ? `${Math.max(1, Math.round(months * 4.33))} week${Math.round(months * 4.33) > 1 ? 's' : ''}` : `${months < 10 ? Math.round(months * 10) / 10 : Math.round(months)} months`;
+  return `<p class="pace">Your share is about ${shareTxt} a month, so ${deal.qty} unit${deal.qty > 1 ? 's' : ''} should sell in about ${when}.${months > 3 ? ' That is a long wait, so think about buying fewer or setting more months of storage.' : ''}</p>`;
+}
+
+/* ---------- what-if price slider ---------- */
+let WI = null;
+function whatIfHTML(deal, a) {
+  const ids = a.list.filter(o => !o.blocked).map(o => o.id);
+  const unit = F.unitCost(deal), r = rules(), target = Math.max(r.minProfit, r.minRoi / 100 * unit);
+  const low = (t) => { const ps = ids.map(id => ({ id, p: F.priceFor(id, deal, t) })).filter(x => x.p != null).sort((x, y) => x.p - y.p); return ps[0] || null; };
+  const be = low(0.005), need = low(target);
+  const lo = Math.max(1, Math.floor(Math.min(deal.price * 0.6, be ? be.p * 0.85 : deal.price * 0.6))), hi = Math.ceil(Math.max(deal.price * 1.5, need ? need.p * 1.15 : 0, lo + 10));
+  WI = { deal, ids, lo, hi };
+  return `<section class="whatif" aria-labelledby="wi-h"><div class="wi-top"><h3 id="wi-h">What if it sells for</h3><output id="wi-p" for="wi-range">${money(deal.price)}</output></div>
+    <input type="range" id="wi-range" min="${lo}" max="${hi}" step="0.01" value="${deal.price}" aria-label="Selling price to test" aria-describedby="wi-res">
+    <div class="wi-scale" aria-hidden="true"><span>${money(lo)}</span><span>${money(hi)}</span></div>
+    <p class="wi-res" id="wi-res" aria-live="polite"></p>
+    <div class="wi-facts"><div>Breakeven<b>${be ? money(be.p) : '—'}</b>${be ? esc(F.CH[be.id].name) : 'No price breaks even'}</div><div>Hits your rules at<b>${need ? money(need.p) : '—'}</b>${need ? esc(F.CH[need.id].name) : 'Out of reach'}</div></div>
+    <div class="btns" style="margin-bottom:0"><button type="button" class="btn ghost sm" data-act="wi-use" id="wi-use" hidden>Use this price</button><button type="button" class="btn ghost sm" data-act="wi-reset" id="wi-reset" hidden>Back to ${money(deal.price)}</button></div></section>`;
+}
+function whatIfUpdate() {
+  const rg = $('#wi-range'); if (!rg || !WI) return;
+  const p = r2(n(rg.value)), a = F.analyze(Object.assign({}, WI.deal, { price: p }), rules(), WI.ids), b = a.best;
+  $('#wi-p').textContent = money(p);
+  $('#wi-res').innerHTML = `<span class="pill ${a.verdict}">${VERDICT[a.verdict]}</span><b class="${b.profit < 0 ? 'neg' : ''}">${money(b.profit, { plus: true })}</b><span>each on ${esc(b.name)} · ${pct(b.roi)} ROI</span>`;
+  const moved = Math.abs(p - WI.deal.price) >= 0.01;
+  $('#wi-use').hidden = !moved; $('#wi-reset').hidden = !moved;
+}
+
+/* ---------- shareable deal card ---------- */
+let SHARE = null;
+async function fontsReady() {
+  if (!document.fonts || !document.fonts.load) return;
+  const all = Promise.all(['800 120px "Barlow Condensed"', '700 40px Inter', '600 40px Inter', '500 40px Inter'].map(f => document.fonts.load(f).catch(() => {})));
+  await Promise.race([all, new Promise(r => setTimeout(r, 1500))]);
+}
+function rrect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function fitText(c, text, max, font) { c.font = font; if (c.measureText(text).width <= max) return text; let t = text; while (t.length > 1 && c.measureText(t + '…').width > max) t = t.slice(0, -1); return t.trimEnd().replace(/[,;:.\-]+$/, '') + '…'; }
+function wrap2(c, text, max, font) {
+  c.font = font; const words = String(text).split(/\s+/); const lines = []; let cur = '';
+  for (const w of words) { const t = cur ? cur + ' ' + w : w; if (c.measureText(t).width <= max || !cur) cur = t; else { lines.push(cur); cur = w; if (lines.length === 2) break; } }
+  if (lines.length < 2 && cur) lines.push(cur);
+  if (lines.length === 2 && words.join(' ').length > lines.join(' ').length) lines[1] = fitText(c, lines[1] + '…', max, font).replace(/……$/, '…');
+  return lines.map(l => fitText(c, l, max, font));
+}
+function checkModel(opt) {
+  const deal = dealFrom(S.draft), a = F.analyze(deal, rules(), ONLINE), b = a.best;
+  const pname = String(S.draft.name || '').trim(), pstore = String(S.draft.store || '').trim();
+  return {
+    stamp: VERDICT[a.verdict], red: a.verdict === 'pass', seed: Math.round(deal.price * 100),
+    top: opt.store && pstore ? `Found at ${pstore}` : 'Clearance find', name: opt.name ? pname : '',
+    left: ['ON THE SHELF', money(deal.buy)], right: ['SELLS ONLINE', money(deal.price)],
+    profitLabel: 'PROFIT EACH, AFTER EVERY FEE', profit: b.profit, sub: `on ${b.name} · ${pct(b.roi)} ROI`,
+    rows: a.list.filter(o => !o.blocked && o !== b).map(o => ({ k: o.name, v: money(o.profit, { plus: true }), neg: o.profit < 0 })),
+    alt: `Deal card: ${VERDICT[a.verdict]}, ${money(deal.buy)} on the shelf, sells for ${money(deal.price)}, ${money(b.profit, { plus: true })} profit each on ${b.name}.`,
+    text: `${VERDICT[a.verdict]}: ${money(deal.buy)} on the shelf, ${money(b.profit, { plus: true })} each on ${b.name}.`
+  };
+}
+function saleModel(l, opt) {
+  const sold = soldQty(l), revenue = l.sales.reduce((t, x) => t + x.qty * x.price, 0), avg = sold ? revenue / sold : 0, p = lotProfit(l);
+  const cost = sold * l.unitCost, roi = cost > 0 ? p / cost * 100 : null;
+  const dts = sold ? Math.round(l.sales.reduce((t, x) => t + x.qty * days(l.bought, x.date), 0) / sold) : 0;
+  const chans = Array.from(new Set(l.sales.map(x => F.CH[x.channel] ? F.CH[x.channel].name : x.channel)));
+  const prices = new Set(l.sales.map(x => x.price));
+  return {
+    stamp: 'SOLD', red: false, seed: Math.round(avg * 100) || 9,
+    top: opt.store && l.store ? `Found at ${l.store}` : 'Store find, sold online', name: opt.name ? l.name : '',
+    left: ['PAID EACH', money(l.unitCost)], right: [prices.size > 1 ? 'SOLD FOR, AVERAGE' : 'SOLD FOR', money(avg)],
+    profitLabel: sold > 1 ? `PROFIT ON ${sold} UNITS, AFTER FEES` : 'PROFIT, AFTER EVERY FEE', profit: p,
+    sub: `${roi == null ? '' : pct(roi) + ' ROI · '}sold in ${dts} day${dts === 1 ? '' : 's'}`,
+    rows: [{ k: 'Sold on', v: chans.length > 2 ? chans.slice(0, 2).join(', ') + ' +' : chans.join(', ') }, { k: 'Units sold', v: `${sold} of ${l.qty}` }],
+    alt: `Sale card: sold, paid ${money(l.unitCost)} each, sold for ${money(avg)}, ${money(p, { plus: true })} profit${sold > 1 ? ' on ' + sold + ' units' : ''}.`,
+    text: `SOLD: paid ${money(l.unitCost)}, sold for ${money(avg)}, ${money(p, { plus: true })} profit.`
+  };
+}
+async function drawCard(M) {
+  await fontsReady();
+  const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const c = cv.getContext('2d'), COND = '"Barlow Condensed", "Arial Narrow", sans-serif', SANS = 'Inter, system-ui, sans-serif';
+  c.fillStyle = '#ffd400'; c.fillRect(0, 0, W, H);
+  rrect(c, 70, 70, 64, 64, 14); c.fillStyle = '#111'; c.fill();
+  c.fillStyle = '#ffd400'; c.fillRect(79, 88, 46, 28);
+  c.fillStyle = '#111'; [86, 90, 96, 100].forEach(x => c.fillRect(x, 93, 2.5, 18));
+  c.font = `800 64px ${COND}`; c.textBaseline = 'middle'; c.fillText('Endcap', 152, 104);
+  c.textAlign = 'right'; c.fillText(fitText(c, M.top, 520, `600 30px ${SANS}`), W - 70, 104); c.textAlign = 'left';
+  const nameLines = M.name ? wrap2(c, M.name, W - 240, `700 46px ${SANS}`) : [];
+  const rest = M.rows.slice(0, nameLines.length > 1 ? 1 : 2);
+  c.fillStyle = '#111'; c.fillRect(0, 186, W, 18);
+  const LX = 70, LY = 226, LW = W - 140, LH = 222 + (nameLines.length ? nameLines.length * 58 + 8 : 4) + 170 + 330 + rest.length * 76 + 30;
+  c.fillStyle = 'rgba(0,0,0,.16)'; rrect(c, LX + 8, LY + 14, LW, LH, 18); c.fill();
+  c.fillStyle = '#fff'; rrect(c, LX, LY, LW, LH, 18); c.fill();
+  c.fillStyle = '#111'; c.fillRect(LX + 60, LY - 50, 16, 64); c.fillRect(LX + LW - 76, LY - 50, 16, 64);
+  c.font = `800 92px ${COND}`; const vw = c.measureText(M.stamp).width + 56;
+  c.fillStyle = M.red ? '#c62828' : '#111'; rrect(c, LX + 50, LY + 50, vw, 116, 10); c.fill();
+  c.fillStyle = M.red ? '#fff' : '#ffd400'; c.textBaseline = 'middle'; c.fillText(M.stamp, LX + 78, LY + 112);
+  let x = LX + LW - 50, seed = M.seed || 7; c.fillStyle = '#111';
+  while (x > LX + LW - 330) { seed = (seed * 9301 + 49297) % 233280; const bw = 3 + (seed % 3) * 3; x -= bw; c.fillRect(x, LY + 54, bw, 108); x -= 5 + (seed % 2) * 3; }
+  let y = LY + 222; c.fillStyle = '#111'; c.textBaseline = 'alphabetic';
+  if (nameLines.length) { nameLines.forEach(l => { c.font = `700 46px ${SANS}`; c.fillText(l, LX + 50, y + 10); y += 58; }); y += 8; } else y += 4;
+  c.fillStyle = '#5a5a62'; c.font = `600 30px ${SANS}`; c.fillText(M.left[0], LX + 50, y + 30); c.fillText(M.right[0], LX + LW / 2 + 20, y + 30);
+  c.fillStyle = '#111'; c.font = `800 108px ${COND}`; c.fillText(fitText(c, M.left[1], LW / 2 - 140, `800 108px ${COND}`), LX + 50, y + 128); c.fillText(fitText(c, M.right[1], LW / 2 - 80, `800 108px ${COND}`), LX + LW / 2 + 20, y + 128);
+  c.font = `800 72px ${COND}`; c.fillText('→', LX + LW / 2 - 52, y + 118);
+  y += 170;
+  c.strokeStyle = '#111'; c.setLineDash([12, 10]); c.lineWidth = 3; c.beginPath(); c.moveTo(LX + 50, y); c.lineTo(LX + LW - 50, y); c.stroke(); c.setLineDash([]);
+  c.fillStyle = '#5a5a62'; c.font = `600 30px ${SANS}`; c.fillText(M.profitLabel, LX + 50, y + 58);
+  c.fillStyle = M.profit < 0 ? '#c62828' : '#111'; c.fillText(fitText(c, money(M.profit, { plus: true }), LW - 100, `800 190px ${COND}`), LX + 44, y + 228);
+  c.fillStyle = '#111'; c.fillText(fitText(c, M.sub, LW - 100, `600 36px ${SANS}`), LX + 50, y + 290);
+  let ry = y + 330;
+  rest.forEach(o => { c.fillStyle = '#f4f3ee'; rrect(c, LX + 50, ry, LW - 100, 64, 10); c.fill(); c.fillStyle = '#111'; c.font = `500 30px ${SANS}`; c.textBaseline = 'middle'; c.fillText(o.k, LX + 74, ry + 33); c.textAlign = 'right'; c.fillStyle = o.neg ? '#c62828' : '#111'; c.fillText(fitText(c, o.v, LW / 2, `700 32px ${SANS}`), LX + LW - 74, ry + 33); c.textAlign = 'left'; c.textBaseline = 'alphabetic'; ry += 76; });
+  c.fillStyle = '#111'; c.textBaseline = 'middle';
+  c.fillText(fitText(c, M.stamp === 'SOLD' ? 'Tracked with Endcap' : 'Checked with Endcap', 420, `700 34px ${SANS}`), 70, H - 96);
+  c.textAlign = 'right'; c.fillText(fitText(c, CFG.siteUrl || 'Amazon · Walmart · eBay fees', 520, `500 30px ${SANS}`), W - 70, H - 96); c.textAlign = 'left';
+  c.font = `500 22px ${SANS}`; c.fillStyle = 'rgba(17,17,17,.7)'; c.fillText(M.stamp === 'SOLD' ? 'Profit from the seller\u2019s own records in Endcap. Not affiliated with any marketplace or store.' : 'Estimate from published fee schedules. Not affiliated with any marketplace or store.', 70, H - 46);
+  return cv;
+}
+let SHARE_SRC = { kind: 'check' };
+async function renderShare() {
+  const img = $('#sh-img'); if (!img) return;
+  const opt = { name: !!($('#sh-name') || {}).checked, store: !!($('#sh-store') || {}).checked };
+  const lot = SHARE_SRC.kind === 'sale' ? S.lots.find(l => l.id === SHARE_SRC.id) : null;
+  const M = lot ? saleModel(lot, opt) : checkModel(opt);
+  const cv = await drawCard(M);
+  const blob = await new Promise(res => cv.toBlob(res, 'image/png'));
+  if (SHARE && SHARE.url) URL.revokeObjectURL(SHARE.url);
+  const url = URL.createObjectURL(blob), file = new File([blob], 'endcap-deal.png', { type: 'image/png' });
+  SHARE = { blob, url, file, text: M.text };
+  img.src = url; img.alt = M.alt;
+  const go = $('#sh-go'); let can = false;
+  try { can = !!(navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) { can = false; }
+  if (go) go.hidden = !can;
+}
+function shareSheet(lot) {
+  SHARE_SRC = lot ? { kind: 'sale', id: lot.id } : { kind: 'check' };
+  const d = lot || S.draft;
+  return `<h2>${lot ? 'Share this sale' : 'Share this deal'}<small>${lot ? 'Show off a real flip with the numbers from your own records.' : 'A picture of the shelf label for Instagram, TikTok or a group chat.'}</small></h2>
+  <img id="sh-img" class="shareimg" alt="Deal card">
+  ${FRAMED ? '<p class="fine" style="text-align:center">Downloads are blocked in this preview. Press and hold the picture, or right-click it, to save it.</p>' : ''}
+  <label class="check"><input type="checkbox" id="sh-name" ${String(d.name || '').trim() ? 'checked' : 'disabled'}> Show the product name</label>
+  <label class="check"><input type="checkbox" id="sh-store" ${d.store ? '' : 'disabled'}> Show the store</label>
+  <div class="actions"><span class="sp"></span><button type="button" class="btn ghost" data-act="${lot ? 'share-back' : 'close'}" ${lot ? `data-id="${lot.id}"` : ''}>Done</button>${FRAMED ? '' : '<button type="button" class="btn ghost" data-act="share-save">Save image</button>'}<button type="button" class="btn primary" data-act="share-go" id="sh-go" hidden>Share</button></div>`;
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', ev => {
+  const col = ev.target.closest('.col'); if (col) { colTip(col); return; }
+  const el = ev.target.closest('[data-act]');
+  if (!el) { hideTip(); return; }
+  const a = el.dataset.act, id = el.dataset.id, lot = id ? S.lots.find(l => l.id === id) : null;
+  switch (a) {
+    case 'close': closeSheet(); break;
+    case 'scan': openSheet(scanSheet('Scan a barcode', 'Point the camera at the UPC on the box or shelf tag.'), 'Scan a barcode'); startScan(onScanCheck); break;
+    case 'scan-find': openSheet(scanSheet('Find by barcode', 'Scan a box to pull up its buy and record the sale.'), 'Find by barcode'); startScan(onScanFind); break;
+    case 'wi-use': { const rg = $('#wi-range'); if (rg) { S.draft.price = r2(n(rg.value)); commit(`Selling price set to ${money(S.draft.price)}`); } break; }
+    case 'wi-reset': { const rg = $('#wi-range'); if (rg && WI) { rg.value = WI.deal.price; whatIfUpdate(); rg.focus(); } break; }
+    case 'share': openSheet(shareSheet(), 'Share this deal'); renderShare(); break;
+    case 'share-save': if (SHARE) { const a2 = document.createElement('a'); a2.href = SHARE.url; a2.download = 'endcap-deal.png'; document.body.appendChild(a2); a2.click(); a2.remove(); toast('Saved endcap-deal.png'); } break;
+    case 'share-go': if (SHARE) navigator.share({ files: [SHARE.file], title: 'Endcap', text: SHARE.text + (CFG.siteUrl ? ' ' + CFG.siteUrl : '') }).catch(() => {}); break;
+    case 'share-sale': if (lot) { openSheet(shareSheet(lot), 'Share this sale'); renderShare(); } break;
+    case 'share-back': if (lot) openSheet(lotDetail(lot), lot.name); else closeSheet(); break;
+    case 'add-trip': addTrip(); break;
+    case 'rules': openSheet(rulesSheet(), 'Your buy rules'); break;
+    case 'paste-csv': openSheet(`<h2>Paste spreadsheet rows<small>Copy the rows from Google Sheets or Excel, header row included, and paste them here.</small></h2><textarea class="copybox" id="csv-text" placeholder="Product, UPC, Store, Date bought, Units, Cost each, Target price"></textarea><div class="actions"><span class="sp"></span><button type="button" class="btn ghost" data-act="close">Cancel</button><button type="button" class="btn ink" data-act="read-csv">Continue</button></div>`, 'Paste spreadsheet rows'); break;
+    case 'read-csv': openSheet(importSheet($('#csv-text').value), 'Import buys'); break;
+    case 'do-import': {
+      if (!IMPORT || !IMPORT.lots.length) return closeSheet();
+      if (CFG.gating && !isPro() && S.lots.length + IMPORT.lots.length > CFG.freeLotLimit) return openSheet(proSheet(`Free covers ${CFG.freeLotLimit} buys. Go unlimited with Pro.`), 'Endcap Pro');
+      const add = IMPORT.lots; IMPORT = null; S.lots = S.lots.concat(add); closeSheet();
+      commit(`Imported ${add.length} buys`, () => { const ids = new Set(add.map(l => l.id)); S.lots = S.lots.filter(l => !ids.has(l.id)); commit('Import undone'); });
+      break;
+    }
+    case 'del-check': { const i = +el.dataset.i, c = S.checks[i]; if (c) { S.checks.splice(i, 1); commit('Check removed', () => { S.checks.splice(i, 0, c); commit('Check restored'); }); } break; }
+    case 'install': if (installEvt) { const e2 = installEvt; installEvt = null; e2.prompt(); (e2.userChoice || Promise.resolve()).then(() => render()); } break;
+    case 'install-x': S.settings.installDismissed = true; commit(); break;
+    case 'to-result': { const o = $('#ck-out'); if (o) o.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); break; }
+    case 'range': UI.range = el.dataset.v; render(); break;
+    case 'filter': UI.filter = el.dataset.v; render(); break;
+    case 'year': UI.year = el.dataset.v; render(); break;
+    case 'new-check': remember(); S.draft = Object.assign(blankDraft(), { store: S.draft.store }); commit(); setTimeout(() => { const f = $('#d-name'); if (f) f.focus(); }, 20); break;
+    case 'load-check': { const c = S.checks[+el.dataset.i]; if (c) { S.draft = Object.assign(blankDraft(), c); commit(); window.scrollTo(0, 0); } break; }
+    case 'save-lot': {
+      if (!canAdd()) return openSheet(proSheet(`Free covers ${CFG.freeLotLimit} buys. Go unlimited with Pro.`), 'Endcap Pro');
+      const d = S.draft, deal = dealFrom(d), an = F.analyze(deal, rules(), ONLINE);
+      remember(true);
+      S.lots.push(lotFrom(d));
+      commit(`Added ${deal.qty} to inventory`, () => { S.lots.pop(); commit('Removed'); });
+      break;
+    }
+    case 'add-lot': if (!canAdd()) return openSheet(proSheet(`Free covers ${CFG.freeLotLimit} buys.`), 'Endcap Pro'); openSheet(lotForm(), 'Add a buy'); break;
+    case 'open': if (lot) openSheet(lotDetail(lot), lot.name); break;
+    case 'edit-lot': if (lot) openSheet(lotForm(lot), 'Edit buy'); break;
+    case 'sell': if (lot) { openSheet(saleForm(lot), 'Record a sale'); saleUpdate(false); } break;
+    case 'del-lot': if (lot) { const i = S.lots.indexOf(lot); S.lots.splice(i, 1); closeSheet(); commit('Deleted', () => { S.lots.splice(i, 0, lot); commit('Restored'); }); } break;
+    case 'del-sale': if (lot) { const i = lot.sales.findIndex(s => s.id === el.dataset.s); if (i > -1) { const s = lot.sales.splice(i, 1)[0]; commit('Sale deleted', () => { lot.sales.splice(i, 0, s); commit('Sale restored'); }); openSheet(lotDetail(lot), lot.name); } } break;
+    case 'add-exp': openSheet(expenseForm(false), 'Add expense'); break;
+    case 'add-miles': openSheet(expenseForm(true), 'Log a trip'); break;
+    case 'del-exp': { const i = S.expenses.findIndex(e => e.id === id); if (i > -1) { const e = S.expenses.splice(i, 1)[0]; commit('Deleted', () => { S.expenses.splice(i, 0, e); commit('Restored'); }); } break; }
+    case 'export': if (CFG.gating && !isPro()) return openSheet(proSheet('Exports are part of Pro.'), 'Endcap Pro'); deliver(`endcap-${el.dataset.v}-${UI.year}.csv`, exportText(el.dataset.v, UI.year), 'text/csv'); break;
+    case 'backup': deliver(`endcap-backup-${today()}.json`, backupText(), 'application/json'); break;
+    case 'paste-restore': openSheet(`<h2>Paste a backup</h2><p class="sub">This replaces what is on this device. You can undo right after.</p><textarea class="copybox" id="paste-text"></textarea><div class="actions"><span class="sp"></span><button type="button" class="btn ghost" data-act="close">Cancel</button><button type="button" class="btn ink" data-act="do-paste">Restore</button></div>`, 'Paste a backup'); break;
+    case 'do-paste': restoreFrom($('#paste-text').value); break;
+    case 'copy': { const ta = $('#copy-text'); const done = () => toast('Copied'); if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(done, () => { ta.focus(); ta.select(); toast('Press copy on your keyboard'); }); else { ta.focus(); ta.select(); } break; }
+    case 'load-sample': loadSample(); commit('Sample data added'); break;
+    case 'clear-sample': { const prev = JSON.stringify(S); S.lots = S.lots.filter(l => !l.x); S.expenses = S.expenses.filter(e => !e.x); S.sample = false; S.checks = []; S.draft = blankDraft(); commit('Sample data cleared', () => { S = migrate(JSON.parse(prev)); commit('Sample data back'); }); break; }
+    case 'erase': openSheet(confirmSheet('Erase everything?', 'This deletes every buy, sale, check and expense on this device. Back up first if you might want them.', 'erase-yes', 'Erase'), 'Erase'); break;
+    case 'erase-yes': { const prev = JSON.stringify(S), lic = S.settings.license; S = blank(); S.settings.license = lic; closeSheet(); commit('Everything erased', () => { S = migrate(JSON.parse(prev)); commit('Data restored'); }); break; }
+    case 'pro': openSheet(proSheet(), 'Endcap Pro'); break;
+    case 'unlicense': S.settings.license = null; commit('License removed from this device'); break;
+    case 'undo': if (undoFn) { const f = undoFn; undoFn = null; $('#toast').hidden = true; f(); } break;
+  }
+});
+document.addEventListener('keydown', ev => {
+  if (ev.key === 'Escape' && !$('#sheet').hidden) closeSheet();
+  const t = ev.target;
+  if (ev.key === 'Enter' && t.tagName === 'INPUT' && t.closest && t.closest('#f-check')) {
+    ev.preventDefault();
+    const ins = $$('#f-check input:not([type=checkbox])').filter(i => i.offsetParent !== null), k = ins.indexOf(t);
+    if (k > -1 && k < ins.length - 1 && t.id !== 'd-price') ins[k + 1].focus();
+    else { t.blur(); const o = $('#ck-out'); if (o) o.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }
+  }
+});
+let installEvt = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (VIEW === 'check' && $('#sheet').hidden) render(); });
+const isStandalone = () => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { return false; } };
+const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function installBanner() {
+  if (FRAMED || isStandalone() || S.settings.installDismissed) return '';
+  if (installEvt) return '<div class="note inst"><span>Install Endcap so it opens like an app and scans with no signal.</span><span class="sp"></span><button class="btn ink sm" data-act="install">Install</button><button class="linkbtn" data-act="install-x">Not now</button></div>';
+  if (isIOS) return '<div class="note inst"><span>Add Endcap to your home screen so it opens like an app and works with no signal: tap Share, then Add to Home Screen.</span><span class="sp"></span><button class="linkbtn" data-act="install-x">Got it</button></div>';
+  return '';
+}
+window.addEventListener('scroll', () => { if (Date.now() - tipAt > 400) hideTip(); }, { passive: true });
+document.addEventListener('mouseover', ev => { const c = ev.target.closest && ev.target.closest('.col'); if (c) colTip(c); });
+document.addEventListener('mouseout', ev => { if (ev.target.closest && ev.target.closest('.col') && !(ev.relatedTarget && ev.relatedTarget.closest && ev.relatedTarget.closest('.col'))) hideTip(); });
+document.addEventListener('focusin', ev => { const c = ev.target.closest && ev.target.closest('.col'); if (c) colTip(c); });
+
+function onField(t) {
+  const id = t.id || '';
+  if (id === 'q') { UI.q = t.value; renderList(); return true; }
+  if (id.startsWith('d-')) { const k = id.slice(2); S.draft[k] = t.type === 'checkbox' ? t.checked : t.value; saveSoon(); renderCheck(); return true; }
+  if (id.startsWith('s-') && VIEW === 'check') { const k = id.slice(2); S.settings[k] = t.value; saveSoon(); renderCheck(); return true; }
+  if (id.startsWith('r-')) { S.settings[id.slice(2)] = t.value; saveSoon(); if (VIEW === 'check') renderCheck(); return true; }
+  if (id.startsWith('m-') && id !== 'm-file') { S.settings[id.slice(2)] = t.value; saveSoon(); return true; }
+  return false;
+}
+document.addEventListener('input', ev => {
+  const t = ev.target;
+  if (t.tagName === 'SELECT') return;
+  if (onField(t)) return;
+  if (t.id === 'wi-range') { whatIfUpdate(); return; }
+  if (t.closest && t.closest('#f-sale')) { saleUpdate(t.id === 'v-fees' || t.id === 'v-ship'); return; }
+  if (t.id === 'e-miles') { const mi = n(t.value), d = $('#e-date').value || today(); $('#e-calc').textContent = mi > 0 ? `${mi} miles × ${mRate(d)} = ${money(mi * mRate(d))} deduction.` : 'Uses the IRS business rate for that date.'; }
+});
+document.addEventListener('change', ev => {
+  const t = ev.target;
+  if (t.id === 'sort') { UI.sort = t.value; renderList(); return; }
+  if (t.id === 'sh-name' || t.id === 'sh-store') { renderShare(); return; }
+  if (t.tagName === 'SELECT' || t.type === 'checkbox') { if (onField(t)) return; }
+  if (t.closest && t.closest('#f-sale')) saleUpdate(false);
+  if (t.id === 'i-csv' && t.files && t.files[0]) { const r = new FileReader(); r.onload = () => openSheet(importSheet(String(r.result)), 'Import buys'); r.readAsText(t.files[0]); t.value = ''; return; }
+  if (t.id === 'm-file' && t.files && t.files[0]) { const r = new FileReader(); r.onload = () => restoreFrom(String(r.result)); r.readAsText(t.files[0]); t.value = ''; }
+});
+
+document.addEventListener('submit', async ev => {
+  const f = ev.target; ev.preventDefault();
+  if (f.id === 'f-lot') {
+    const name = $('#l-name').value.trim(), qty = Math.round(n($('#l-qty').value)), cost = $('#l-unitCost').value;
+    if (!name || qty < 1 || cost === '') { $('#l-err').textContent = 'Add a product name, at least 1 unit and the cost per unit.'; return; }
+    const ex = f.dataset.id ? S.lots.find(l => l.id === f.dataset.id) : null;
+    if (ex && qty < soldQty(ex)) { $('#l-err').textContent = `You already recorded ${soldQty(ex)} sold, so units bought can't be lower.`; return; }
+    const data = { name, upc: $('#l-upc').value.trim(), store: $('#l-store').value.trim(), bought: $('#l-bought').value || today(), qty, unitCost: r2(n(cost)), price: $('#l-price').value === '' ? '' : r2(n($('#l-price').value)), cat: $('#l-cat').value, weight: n($('#l-weight').value), l: n($('#l-l').value), w: n($('#l-w').value), h: n($('#l-h').value), receipt: $('#l-receipt').value.trim(), notes: $('#l-notes').value.trim() };
+    if (ex) { Object.assign(ex, data); closeSheet(); commit('Saved'); }
+    else { S.lots.push(Object.assign({ id: uid(), created: new Date().toISOString(), channel: 'fba', sales: [] }, data)); closeSheet(); commit('Added ' + name); }
+  }
+  if (f.id === 'f-sale') {
+    const l = S.lots.find(x => x.id === f.dataset.id), v = saleRead(f);
+    if (v.qty < 1 || v.qty > left(l)) { $('#v-err').textContent = `Enter 1 to ${left(l)} units.`; return; }
+    if (v.price <= 0) { $('#v-err').textContent = 'Enter the sale price.'; return; }
+    const s = Object.assign(v, { id: uid(), fees: r2(n($('#v-fees').value)), ship: r2(n($('#v-ship').value)), edited: f.dataset.edited === '1' });
+    l.sales.push(s); closeSheet();
+    commit(`Sold: ${money(saleProfit(l, s), { plus: true })} profit`, () => { l.sales = l.sales.filter(x => x !== s); commit('Sale removed'); });
+  }
+  if (f.id === 'f-exp') {
+    const m = f.dataset.kind === 'mileage', date = $('#e-date').value || today(), note = $('#e-note').value.trim();
+    if (m) { const mi = n($('#e-miles').value); if (mi <= 0) { $('#e-err').textContent = 'Enter the miles you drove.'; return; } S.expenses.push({ id: uid(), cat: 'mileage', miles: r2(mi), date, note }); }
+    else { const amt = n($('#e-amt').value); if (amt <= 0) { $('#e-err').textContent = 'Enter an amount above $0.'; return; } S.expenses.push({ id: uid(), cat: $('#e-cat').value, amount: r2(amt), date, note }); }
+    UI.year = date.slice(0, 4); closeSheet(); commit(m ? 'Trip logged' : 'Expense added');
+  }
+  if (f.id === 'f-lic') {
+    const key = $('#lic').value.trim(), msg = $('#lic-msg');
+    if (!key) { msg.textContent = 'Paste the key from your Gumroad receipt.'; return; }
+    if (!CFG.gumroadProductId) { msg.textContent = 'License checks are not set up yet.'; return; }
+    msg.textContent = 'Checking…';
+    try {
+      const res = await fetch('https://api.gumroad.com/v2/licenses/verify', { method: 'POST', body: new URLSearchParams({ product_id: CFG.gumroadProductId, license_key: key, increment_uses_count: S.settings.license && S.settings.license.key === key ? 'false' : 'true' }) });
+      const j = await res.json(), pu = j.purchase || {};
+      if (!j.success) { msg.textContent = j.message || 'That key did not check out.'; return; }
+      if (pu.refunded || pu.chargebacked || (pu.disputed && !pu.dispute_won)) { msg.textContent = 'That purchase was refunded or disputed.'; return; }
+      if (CFG.maxActivations && j.uses > CFG.maxActivations) { msg.textContent = `That key is already active on ${CFG.maxActivations} devices.`; return; }
+      S.settings.license = { ok: true, key, email: pu.email || '', at: new Date().toISOString() };
+      closeSheet(); commit('Pro unlocked. Thank you!');
+    } catch (e) { msg.textContent = 'Could not reach the license server. Check your connection and try again.'; }
+  }
+});
+
+addEventListener('claude:export', e => { if (e.detail && e.detail.setRows) e.detail.setRows('#list', S.lots.map(l => ({ Product: l.name, Store: l.store || '', Bought: l.bought, Units: l.qty, Left: left(l), 'Cost each': money(l.unitCost), Profit: money(lotProfit(l)) }))); });
+
+/* ---------- boot ---------- */
+const hotApi = window.claude && window.claude.hot;
+if (hotApi && hotApi.snapshot) hotApi.snapshot(() => ({ S: JSON.parse(backupText()), view: VIEW }));
+function boot(d) {
+  const stored = load();
+  if (stored) S = migrate(stored); else if (d && d.S) S = migrate(d.S); else { S = blank(); loadSample(); save(); }
+  window.addEventListener('hashchange', () => { route(); window.scrollTo(0, 0); });
+  route();
+  if ('serviceWorker' in navigator && !FRAMED && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+if (hotApi && hotApi.ready) hotApi.ready(boot); else boot(hotApi && hotApi.data ? hotApi.data : {});
+}
+</script>
+</body>
+</html>
