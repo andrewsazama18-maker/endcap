@@ -26,7 +26,7 @@ function reply(body, origin, maxAge) {
 const clean = s => String(s || '').replace(/\s+/g, ' ').trim().slice(0, 90);
 
 async function getJSON(url) {
-  const res = await fetch(url, { headers: { 'User-Agent': UA, 'Accept': 'application/json' }, cf: { cacheTtl: 30 * DAY } });
+  const res = await fetch(url, { headers: { 'User-Agent': UA, 'Accept': 'application/json' }, cf: { cacheTtlByStatus: { '200-299': 30 * DAY, '404': DAY, '400-403': 0, '405-599': 0 } } });
   if (res.status === 429) return { limited: true };
   if (!res.ok) return null;
   return res.json();

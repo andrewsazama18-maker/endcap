@@ -14,5 +14,6 @@ window.ENDCAP_CONFIG = {
   freeLotLimit: 25,         // inventory buys a free user can track (deal checks are always free)
   maxActivations: 3,        // devices one license key can unlock
   priceLabel: '$29 one-time',
-  supportEmail: ''
+  supportEmail: '',
+  lookupUrl: 'https://endcap-lookup.endcapapp.workers.dev'  // fills in product names from barcodes; leave '' to use only the free food and beauty databases
 };

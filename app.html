@@ -985,6 +985,7 @@ async function lookupUPC(code) {
   if (CFG.lookupUrl) {
     const j = await fetchJSON(`${String(CFG.lookupUrl).replace(/\/$/, '')}/upc/${code}`);
     if (j && j.found && j.name) out = { name: j.name, cat: catFrom(j.category) || (['grocery', 'beauty'].includes(j.category) ? j.category : '') };
+    if (!j || j.limited) return out;  // busy or offline: try again on the next scan
   } else {
     for (const [host, cat] of [['world.openfoodfacts.org', 'grocery'], ['world.openbeautyfacts.org', 'beauty']]) {
       const j = await fetchJSON(`https://${host}/api/v2/product/${code}.json?fields=product_name,brands`);
@@ -1426,5 +1427,6 @@ function boot(d) {
 if (hotApi && hotApi.ready) hotApi.ready(boot); else boot(hotApi && hotApi.data ? hotApi.data : {});
 }
 </script>
+<!-- Cloudflare Web Analytics: counts visits without cookies --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "a711d3b5e9664c599c3b924525aa17f5"}'></script>
 </body>
 </html>
