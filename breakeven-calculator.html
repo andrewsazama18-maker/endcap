@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Breakeven price calculator for Amazon, Walmart and eBay resellers | Endcap</title>
+<meta name="description" content="Free calculator: enter what you pay for an item and the profit you want, and see the lowest sale price that breaks even on Walmart WFS, Amazon FBA, Amazon merchant fulfilled and eBay.">
+<link rel="canonical" href="https://endcapapp.github.io/breakeven-calculator.html">
+<meta name="theme-color" content="#ffd400">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Breakeven price calculator for resellers">
+<meta property="og:description" content="Free calculator: enter what you pay for an item and the profit you want, and see the lowest sale price that breaks even on Walmart WFS, Amazon FBA, Amazon merchant fulfilled and eBay.">
+<meta property="og:image" content="https://endcapapp.github.io/share-card.jpg">
+<meta property="og:url" content="https://endcapapp.github.io/breakeven-calculator.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600;700&display=swap">
+<style>:root{color-scheme:light;--bg:#fff;--soft:#f4f3ee;--ink:#111;--mute:#5a5a62;--line:#e4e2da;--band:#ffd400;--brand:#1f3bff;--up:#a3330f;--good:#13703a}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111114;--soft:#1c1c22;--ink:#f3f3f3;--mute:#a9a9b2;--line:#2c2c34;--band:#f0c800;--brand:#8b9bff;--up:#ff9d7a;--good:#6ee39a}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif}
+a{color:var(--brand)}
+.top{background:var(--band);color:#111;padding:0 max(5vw,16px)}
+.nav{max-width:900px;margin:0 auto;display:flex;align-items:center;gap:12px;min-height:68px}
+.logo{display:flex;align-items:center;gap:9px;color:#111;text-decoration:none;font:800 30px/1 "Barlow Condensed",Inter,sans-serif}
+.nav .go{margin-left:auto;background:#111;color:#ffd400;text-decoration:none;font-weight:700;font-size:15px;padding:11px 18px;border-radius:999px}
+.hero{max-width:900px;margin:0 auto;padding:22px 0 34px}
+h1,h2{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:800;line-height:1.02;margin:0}
+h1{font-size:clamp(42px,8vw,72px)}
+.hero p{max-width:62ch;margin:14px 0 0;font-size:18px}
+main{max-width:900px;margin:0 auto;padding:10px max(5vw,16px) 60px}
+h2{font-size:clamp(30px,5vw,42px);margin:44px 0 10px}
+.keys{display:grid;gap:12px;margin:26px 0 0}
+@media (min-width:700px){.keys{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.keys div{background:var(--soft);border-radius:12px;padding:16px}
+.keys b{display:block;font:800 34px/1 "Barlow Condensed",Inter,sans-serif;margin-bottom:6px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:14px 0}
+table{width:100%;min-width:520px;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:first-child th[scope=col]{border-bottom:3px solid var(--ink);font-weight:700}
+th[scope=row] small,td small{display:block;color:var(--mute);font-size:13px;font-weight:400}
+td.win{font-weight:700;color:var(--good)}
+td.loss{color:var(--up)}
+.note{color:var(--mute);font-size:15px}
+ul.plain{padding-left:20px}
+.cta{background:#111;color:#fff;border-radius:16px;padding:26px;margin:44px 0 0}
+.cta h2{margin:0 0 8px;color:#ffd400}
+.cta a{display:inline-block;margin-top:14px;background:#ffd400;color:#111;text-decoration:none;font-weight:700;padding:13px 22px;border-radius:999px}
+.guides{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;padding:0;list-style:none}
+.guides a{display:inline-block;background:var(--soft);color:var(--ink);text-decoration:none;padding:8px 14px;border-radius:999px;font-size:15px}
+footer{border-top:1px solid var(--line);padding:24px max(5vw,16px);color:var(--mute);font-size:14px}
+footer div{max-width:900px;margin:0 auto}</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Breakeven price calculator for resellers","dateModified":"2026-12-17","publisher":{"@type":"Organization","name":"Endcap"},"mainEntityOfPage":"https://endcapapp.github.io/breakeven-calculator.html"}</script>
+
+</head>
+<body>
+<header class="top">
+  <nav class="nav" aria-label="Main"><a class="logo" href="index.html"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#111"/><rect x="4" y="9" width="24" height="14" rx="2" fill="#ffd400"/><path d="M7 12v8M9 12v8M12 12v8M14 12v8" stroke="#111" stroke-width="1.4"/><path d="M18 19l3-4 2 2 3-4" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Endcap</a><a class="go" href="app.html">Check a deal free</a></nav>
+  <div class="hero">
+    <h1>What does it need to sell for?</h1>
+    <p>Enter what you pay at the store and the profit you want. This shows the lowest sale price that breaks even, and the price that hits your target, on every marketplace.</p>
+  </div>
+</header>
+<main>
+
+  <form id="be" class="keys" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))" onsubmit="return false">
+    <label>What you pay per unit ($)<input id="buy" type="number" inputmode="decimal" step="0.01" min="0" value="12.00"></label>
+    <label>Profit you want per unit ($)<input id="target" type="number" inputmode="decimal" step="0.01" min="0" value="3.00"></label>
+    <label>Category<select id="cat"><option value="toys" selected>Toys & games</option><option value="home">Home & kitchen</option><option value="beauty">Beauty, health & personal care</option><option value="grocery">Grocery</option><option value="baby">Baby</option><option value="clothing">Clothing & accessories</option><option value="shoes">Shoes, handbags & sunglasses</option><option value="elec_acc">Electronics accessories</option><option value="electronics">Consumer electronics</option><option value="games">Video games</option><option value="consoles">Video game consoles</option><option value="sports">Sports & outdoors</option><option value="office">Office products</option><option value="pet">Pet supplies</option><option value="tools">Tools & home improvement</option><option value="auto">Automotive</option><option value="books">Books</option><option value="other">Everything else</option></select></label>
+    <label>Weight (lb)<input id="weight" type="number" inputmode="decimal" step="0.05" min="0" value="1"></label>
+    <label>Box size (in), L × W × H<span style="display:flex;gap:6px"><input id="l" type="number" inputmode="decimal" value="10" aria-label="Length"><input id="w" type="number" inputmode="decimal" value="6" aria-label="Width"><input id="h" type="number" inputmode="decimal" value="3" aria-label="Height"></span></label>
+    <label>Label if you ship it ($)<input id="label" type="number" inputmode="decimal" step="0.01" min="0" value="6.00"></label>
+  </form>
+  <div id="out" aria-live="polite"></div>
+  <p class="note">Includes referral fees, fulfillment or your label, one month of storage and $0.50 a pound to ship inventory in. Amazon uses the 2027 FBA rate card. Bulky items need Amazon's exact fee, which the full app lets you type in.</p>
+
+  <h2>How to use the breakeven price</h2>
+  <ul class="plain">
+    <li>If the item already sells for less than the breakeven price, leave it on the shelf.</li>
+    <li>If it sells for more than the "hits your target" price, it clears the profit you asked for on that marketplace.</li>
+    <li>Prices you see online drop when many sellers pile in, so leave some room.</li>
+  </ul>
+  <div class="cta">
+    <h2>Check your own items in a few seconds.</h2>
+    <p>Type the shelf price and what it sells for, or scan the barcode in the store, and Endcap shows your profit on Amazon FBA, Walmart WFS and eBay after every fee. Free, with no account.</p>
+    <a href="app.html">Open the free deal checker</a>
+  </div>
+  <h2>More free guides</h2>
+  <ul class="guides"><li><a href="fees-2027.html">Amazon FBA fees 2027</a></li><li><a href="walmart-wfs-fees.html">Walmart WFS fees</a></li><li><a href="ebay-fees.html">eBay seller fees</a></li><li><a href="best-marketplace-cheap-items.html">Amazon vs Walmart vs eBay under $20</a></li></ul>
+  <p class="note">Rates checked December 17, 2026. Fee schedules change, so confirm an item's exact fees in Seller Central or Seller Hub before you buy inventory.</p>
+</main>
+<footer><div>Endcap is an independent app and is not affiliated with Amazon, Walmart or eBay. <a href="index.html">Home</a> · <a href="app.html">Deal checker</a></div></footer>
+<style>#be label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:15px;background:var(--soft);border-radius:12px;padding:14px}#be input,#be select{font:inherit;font-weight:400;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}#out table{margin-top:18px}</style>
+<script src="fees.js"></script>
+<script>
+(function(){
+  var F = window.EndcapFees, ids = ['wfs','fba','fbm','ebay'];
+  var names = {wfs:'Walmart WFS', fba:'Amazon FBA', fbm:'Amazon, you ship', ebay:'eBay'};
+  function v(id){ return document.getElementById(id).value; }
+  function money(x){ return x == null ? 'over $100,000' : '$' + x.toFixed(2); }
+  function run(){
+    var d = { buy: +v('buy'), cat: v('cat'), weight: +v('weight'), l: +v('l'), w: +v('w'), h: +v('h'), labelCost: +v('label'), storageMonths: 1, inboundPerLb: 0.5 };
+    var rows = ids.map(function(id){
+      var be = F.priceFor(id, d, 0.01), t = F.priceFor(id, d, +v('target'));
+      return '<tr><th scope="row">' + names[id] + '</th><td>' + money(be) + '</td><td><b>' + money(t) + '</b></td></tr>';
+    }).join('');
+    document.getElementById('out').innerHTML = '<div class="scroll" role="region" aria-label="Breakeven prices" tabindex="0"><table><tr><th scope="col">Marketplace</th><th scope="col">Breakeven sale price</th><th scope="col">Hits your target</th></tr>' + rows + '</table></div>';
+  }
+  document.getElementById('be').addEventListener('input', run);
+  run();
+})();
+</script>
+</body>
+</html>

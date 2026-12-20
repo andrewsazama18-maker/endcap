@@ -1,5 +1,5 @@
 /* Endcap service worker: app shell offline, network first for pages so updates show up. */
-const CACHE = 'endcap-v9';
+const CACHE = 'endcap-v10';
 const SHELL = ['./', './index.html', './app.html', './fees.js', './config.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
