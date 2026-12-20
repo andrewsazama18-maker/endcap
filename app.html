@@ -317,7 +317,7 @@ details.tbl summary{color:var(--brand);font-weight:600;min-height:36px;display:f
 <script>
 {
 'use strict';
-const CFG = Object.assign({ siteUrl: '', checkoutUrl: '', gumroadProductId: '', gating: false, freeLotLimit: 25, maxActivations: 3, priceLabel: '$29 one-time', supportEmail: '' }, window.ENDCAP_CONFIG || {});
+const CFG = Object.assign({ siteUrl: '', checkoutUrl: '', gumroadProductId: '', gating: false, freeLotLimit: 25, maxActivations: 3, priceLabel: '$29 one-time', supportEmail: '', lookupUrl: '' }, window.ENDCAP_CONFIG || {});
 const F = window.EndcapFees;
 const KEY = 'endcap.v1';
 const FRAMED = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
@@ -960,6 +960,53 @@ async function startScan(onCode) {
   tick();
 }
 const sameCode = (a, b) => { const x = String(a || '').replace(/\D/g, '').replace(/^0+/, ''), y = String(b || '').replace(/\D/g, '').replace(/^0+/, ''); return !!x && x === y; };
+/* ---------- product name from the barcode ---------- */
+// Asks Endcap's lookup server (config.js lookupUrl) when it is set, otherwise the free Open Food Facts and
+// Open Beauty Facts databases directly. Only fills the name when the person has not typed one.
+const LOOKED = {};
+function catFrom(text) {
+  const t = String(text || '').toLowerCase();
+  const rules = [['consoles', /console/], ['games', /video game/], ['electronics', /television|camera|headphone|speaker|laptop|tablet|computer|phone(?! case)/], ['elec_acc', /cable|charger|case|accessor|adapter/],
+    ['toys', /toy|game|puzzle|lego|doll|plush/], ['baby', /baby|infant|toddler|diaper/], ['beauty', /beauty|cosmetic|makeup|skin|hair|fragrance|personal care|health/], ['grocery', /food|grocery|snack|beverage|candy|coffee/],
+    ['pet', /pet|dog|cat /], ['sports', /sport|outdoor|fitness|camping/], ['tools', /tool|hardware|home improvement/], ['office', /office|school suppl/], ['auto', /automotive|vehicle|car /],
+    ['books', /book/], ['shoes', /shoe|handbag|sunglass/], ['clothing', /apparel|clothing|shirt|jacket|sock/], ['home', /home|kitchen|household|decor|bath|bedding/]];
+  const hit = rules.find(r => r[1].test(t));
+  return hit ? hit[0] : '';
+}
+async function fetchJSON(url, ms) {
+  const ac = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = ac ? setTimeout(() => ac.abort(), ms || 5000) : null;
+  try { const r = await fetch(url, ac ? { signal: ac.signal } : {}); return r.ok ? await r.json() : null; }
+  catch (e) { return null; } finally { if (timer) clearTimeout(timer); }
+}
+async function lookupUPC(code) {
+  if (LOOKED[code] !== undefined) return LOOKED[code];
+  let out = null;
+  if (CFG.lookupUrl) {
+    const j = await fetchJSON(`${String(CFG.lookupUrl).replace(/\/$/, '')}/upc/${code}`);
+    if (j && j.found && j.name) out = { name: j.name, cat: catFrom(j.category) || (['grocery', 'beauty'].includes(j.category) ? j.category : '') };
+  } else {
+    for (const [host, cat] of [['world.openfoodfacts.org', 'grocery'], ['world.openbeautyfacts.org', 'beauty']]) {
+      const j = await fetchJSON(`https://${host}/api/v2/product/${code}.json?fields=product_name,brands`);
+      const p = j && j.status === 1 && j.product;
+      if (p && p.product_name) { const b = String(p.brands || '').split(',')[0].trim(); out = { name: (b && !p.product_name.toLowerCase().includes(b.toLowerCase()) ? `${b} ${p.product_name}` : p.product_name).slice(0, 90), cat }; break; }
+    }
+  }
+  if (out || navigator.onLine !== false) LOOKED[code] = out;
+  return out;
+}
+async function autoName(code) {
+  code = String(code || '').replace(/\D/g, '');
+  if (!gtinOK(code) || String(S.draft.name || '').trim()) return;
+  const f = $('#d-name'); if (f) f.placeholder = 'Looking up the product name...';
+  const hit = await lookupUPC(code);
+  const f2 = $('#d-name'); if (f2) f2.placeholder = 'Building brick set, 1,500 pieces';
+  const d = S.draft;
+  if (!hit || !sameCode(d.upc, code) || String(d.name || '').trim()) return;
+  d.name = hit.name; if (hit.cat) d.cat = hit.cat;
+  commit(`Found it: ${hit.name}. Check the name, then enter the shelf price.`);
+  const b = $('#d-buy'); if (b && document.activeElement && document.activeElement.id !== 'd-name') b.focus();
+}
 function onScanCheck(code) {
   const d = S.draft; d.upc = code;
   const lot = S.lots.slice().reverse().find(l => sameCode(l.upc, code)), known = lot || S.checks.find(c => sameCode(c.upc, code));
@@ -970,6 +1017,7 @@ function onScanCheck(code) {
   }
   commit(known ? `Scanned ${code}. You ${lot ? 'bought' : 'checked'} this before, so its size and category are filled in.` : `Scanned ${code}`);
   const f = known ? $('#d-buy') : $('#d-name'); if (f) f.focus();
+  if (!known || !String(d.name || '').trim()) autoName(code);
 }
 function onScanFind(code) {
   UI.q = code; UI.filter = 'all'; render();
@@ -1297,7 +1345,7 @@ document.addEventListener('focusin', ev => { const c = ev.target.closest && ev.t
 function onField(t) {
   const id = t.id || '';
   if (id === 'q') { UI.q = t.value; renderList(); return true; }
-  if (id.startsWith('d-')) { const k = id.slice(2); S.draft[k] = t.type === 'checkbox' ? t.checked : t.value; saveSoon(); renderCheck(); return true; }
+  if (id.startsWith('d-')) { const k = id.slice(2); S.draft[k] = t.type === 'checkbox' ? t.checked : t.value; saveSoon(); renderCheck(); if (k === 'upc') { const c = t.value.replace(/\D/g, ''); if ([8, 12, 13, 14].includes(c.length) && gtinOK(c)) autoName(c); } return true; }
   if (id.startsWith('s-') && VIEW === 'check') { const k = id.slice(2); S.settings[k] = t.value; saveSoon(); renderCheck(); return true; }
   if (id.startsWith('r-')) { S.settings[id.slice(2)] = t.value; saveSoon(); if (VIEW === 'check') renderCheck(); return true; }
   if (id.startsWith('m-') && id !== 'm-file') { S.settings[id.slice(2)] = t.value; saveSoon(); return true; }
