@@ -719,7 +719,7 @@ function viewMore() {
   <section class="sec"><h2>Put Endcap on your home screen</h2><p class="sub">iPhone: open Endcap in Safari, tap Share, then Add to Home Screen. Android: open it in Chrome, tap the menu, then Install app. It works in the store with no signal once it has loaded once.</p></section>
   <section class="sec"><h2>Where the fees come from</h2><p class="sub">US seller fees, checked ${fmtD(F.VERIFIED)}. Amazon's 2027 rates start January 15, 2027; holiday peak rates apply until then and are not modeled.</p>
     <ul class="srcs">${F.SOURCES.map(x => `<li><a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a></li>`).join('')}</ul>
-    <p class="fine">Not modeled: Amazon's low-inventory-level fee (most low-volume sellers are exempt), inbound placement fees, returns, and apparel rate cards. Endcap is not affiliated with Amazon, Walmart, eBay or any store, and it is not tax advice.${CFG.supportEmail ? ' Questions: ' + esc(CFG.supportEmail) : ''}</p></section>`;
+    <p class="fine">Not modeled: Amazon's low-inventory-level fee (most low-volume sellers are exempt), inbound placement fees, returns, and apparel rate cards. Endcap is not affiliated with Amazon, Walmart, eBay or any store, and it is not tax advice. <a href="privacy.html">Privacy</a>.${CFG.supportEmail ? ' Questions: ' + esc(CFG.supportEmail) : ''}</p></section>`;
 }
 
 /* ---------- sheets ---------- */
