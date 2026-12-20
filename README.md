@@ -20,7 +20,7 @@ Endcap is a retail arbitrage profit checker and bookkeeper for people who buy pr
 1. Make a GitHub account and create a new public repository, for example `endcap`.
 2. Click "Add file", then "Upload files", and drag in everything in this folder (keep `tests/` if you want).
 3. Open Settings, then Pages. Under "Build and deployment" choose "Deploy from a branch", pick `main` and `/ (root)`, and save.
-4. After a minute your site is live at `https://YOURNAME.github.io/endcap/`. The app is at `/app.html`.
+4. After a minute your site is live at `https://YOURNAME.github.io/endcap/ (or https://YOURNAME.github.io/ if you name the repository YOURNAME.github.io)`. The app is at `/app.html`.
 
 Netlify Drop and Cloudflare Pages also work: drag the folder in and you are done.
 
