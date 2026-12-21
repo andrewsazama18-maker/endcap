@@ -14,9 +14,7 @@
 <meta property="og:url" content="https://endcapapp.github.io/privacy.html">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="fonts.css">
 <style>:root{color-scheme:light;--bg:#fff;--soft:#f4f3ee;--ink:#111;--mute:#5a5a62;--line:#e4e2da;--band:#ffd400;--brand:#1f3bff;--up:#a3330f;--good:#13703a}
 @media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111114;--soft:#1c1c22;--ink:#f3f3f3;--mute:#a9a9b2;--line:#2c2c34;--band:#f0c800;--brand:#8b9bff;--up:#ff9d7a;--good:#6ee39a}}
 *{box-sizing:border-box;min-width:0}
@@ -50,6 +48,7 @@ ul.plain{padding-left:20px}
 .cta a{display:inline-block;margin-top:14px;background:#ffd400;color:#111;text-decoration:none;font-weight:700;padding:13px 22px;border-radius:999px}
 .guides{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;padding:0;list-style:none}
 .guides a{display:inline-block;background:var(--soft);color:var(--ink);text-decoration:none;padding:8px 14px;border-radius:999px;font-size:15px}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid currentColor;outline-offset:2px}
 footer{border-top:1px solid var(--line);padding:24px max(5vw,16px);color:var(--mute);font-size:14px}
 footer div{max-width:900px;margin:0 auto}</style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Endcap privacy","dateModified":"2026-12-17","publisher":{"@type":"Organization","name":"Endcap"},"mainEntityOfPage":"https://endcapapp.github.io/privacy.html"}</script>
@@ -68,6 +67,9 @@ footer div{max-width:900px;margin:0 auto}</style>
   <h2>Your deals and inventory stay on your device</h2>
   <p>Everything you type into Endcap, including deal checks, buys, sales, receipts, expenses and miles, is saved in your own browser's storage on your phone or computer. It is never uploaded to us. If you clear your browser or switch phones, it is gone unless you use Back up under More first.</p>
 
+  <h2>Cookies and storage</h2>
+  <p>Endcap does not use cookies. There are no ad trackers, no tracking pixels and no third-party marketing tools. The app uses your browser's local storage to save your own data on your device, and a service worker to save the app's files so it opens with no signal. Neither one is shared with anyone, and because nothing tracks you, there is no cookie banner to click through.</p>
+
   <h2>Visit counting</h2>
   <p>We use Cloudflare Web Analytics to count visits and see which pages people use. It does not use cookies, does not follow you to other websites, and does not build a profile of you. We only see totals, such as how many visits a page had and which country or kind of device they came from.</p>
 
@@ -83,19 +85,27 @@ footer div{max-width:900px;margin:0 auto}</style>
 
   <h2>Other services the pages load</h2>
   <ul class="plain">
-    <li>Fonts come from Google Fonts, and the barcode reader may load from jsDelivr. Like any website, those services can see your device's internet address when they send the files.</li>
+    <li>Fonts are stored on Endcap's own site, so no font service sees your visit.</li>
+    <li>On phones whose browser cannot read barcodes by itself, the barcode reader loads from jsDelivr the first time you scan. Like any website, jsDelivr can see your device's internet address when it sends the file.</li>
+    <li>The site is hosted on GitHub Pages, which, like any web host, receives your internet address when it sends you the pages.</li>
     <li>Links to Amazon, Walmart, eBay, Keepa and Seller Central open those sites, which have their own privacy policies.</li>
   </ul>
+
+  <h2>Delete your data</h2>
+  <p>Because your data lives only on your device, you control it. In the app, open More and tap Erase everything to delete all of it at once. Clearing your browser's data for this site does the same. We hold no copy, so there is nothing for us to delete, and the lookup service never knew who you were.</p>
+
+  <h2>Your rights</h2>
+  <p>Endcap does not sell or share personal information, and it does not use it for targeted advertising. If you live somewhere that gives you rights to see or delete what a company holds about you, the answer here is short: we hold nothing about you beyond the totals described above. You can still ask, using the contact below.</p>
 
   <h2>Children</h2>
   <p>Endcap is a business tool meant for adults and is not directed at children under 13.</p>
 
   <h2>Changes and questions</h2>
-  <p>If this page changes, the date below will change too. For questions, send a message to @endcapapp on Instagram or TikTok.</p>
+  <p>If this page changes, the date below will change too. For questions, send a direct message to @endcapapp on Instagram or TikTok. See also the <a href="terms.html">Terms and refund policy</a>.</p>
   <p class="note">Last updated December 20, 2026.</p>
 
 </main>
-<footer><div>Endcap is an independent app and is not affiliated with Amazon, Walmart or eBay. <a href="index.html">Home</a> · <a href="app.html">Deal checker</a> · <a href="privacy.html">Privacy</a></div></footer>
+<footer><div>Endcap is an independent app and is not affiliated with Amazon, Walmart or eBay. <a href="index.html">Home</a> · <a href="app.html">Deal checker</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms and refunds</a> · <a href="terms.html#contact">Contact</a></div></footer>
 
 <!-- Cloudflare Web Analytics: counts visits without cookies --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "a711d3b5e9664c599c3b924525aa17f5"}'></script>
 </body>

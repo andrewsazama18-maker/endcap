@@ -13,9 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="fonts.css">
 <style>
 /* Endcap: a shelf tag. Yellow bar, black type, cobalt for actions. Night: the same tag under store lights off. */
 :root{color-scheme:light;--bg:#fff;--soft:#f4f3ee;--ink:#111;--mute:#5a5a62;--line:#e4e2da;--band:#ffd400;--band-ink:#111;--brand:#1f3bff;--on:#fff;--tint:#eef0ff;--tag:#ffd400;--tag-ink:#111;--loss:#c62828;--shadow:0 10px 30px rgba(17,17,17,.14)}
@@ -76,7 +74,12 @@ main{max-width:1160px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-ri
 <style>
 .note{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 12px;font-size:14px;color:var(--mute)}
 .note .sp{flex:1}
-.note.inst{background:var(--tint);color:var(--ink);padding:10px 14px;border-radius:12px}
+.note.inst,.note.remind{background:var(--tint);color:var(--ink);padding:10px 14px;border-radius:12px}
+.age{display:inline-block;margin-right:6px;padding:1px 7px;border-radius:999px;font-size:12px;font-weight:700;background:#fff1b8;color:#5c4400;vertical-align:1px}
+.age.old{background:#fde0dc;color:#8a1c12}
+.drop{background:var(--soft);border-radius:12px;padding:12px 14px;margin:12px 0}
+.drop b{font-variant-numeric:tabular-nums}
+.ticks .new{font-size:12px;font-weight:700;background:var(--tag);color:var(--tag-ink);border-radius:999px;padding:1px 7px;margin-left:6px}
 .linkbtn{background:none;border:0;padding:0;color:var(--brand);font:600 14px/1.4 Inter,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:32px}
 .seg{display:flex;gap:4px;padding:4px;background:var(--soft);border-radius:999px;width:fit-content;max-width:100%;overflow-x:auto}
 .seg button{flex:none;min-height:40px;padding:0 16px;border:0;border-radius:999px;background:transparent;color:var(--mute);font:600 14px/1 Inter,sans-serif;cursor:pointer}
@@ -376,6 +379,15 @@ const saveSoon = () => { clearTimeout(saveT); saveT = setTimeout(save, 300); };
 /* ---------- pro ---------- */
 const isPro = () => !CFG.gating || !!(S.settings.license && S.settings.license.ok);
 const canAdd = () => isPro() || S.sample || S.lots.length < CFG.freeLotLimit;  // sample data never counts toward the free limit
+/* What Pro adds, in one place so the app and its sheets always say the same thing. */
+const PRO_ADDS = () => [
+  ['Unlimited inventory', `Free tracks ${CFG.freeLotLimit} buys`],
+  ['Stock reminders', 'See which buys have sat 30 or 60 days and the lowest price that still breaks even'],
+  ['Tax center', 'Schedule C layout, 1099-K watch and sourcing miles at the IRS rate'],
+  ['CSV exports', 'Sales, expenses and inventory for your tax software or accountant'],
+  ['Use it on up to ' + CFG.maxActivations + ' devices', 'Your phone, tablet and computer']
+];
+const FREE_KEEPS = 'You keep everything in Free: unlimited deal checks, the barcode scanner, share cards, trip totals and the profit dashboard.';
 
 /* ---------- deal math ---------- */
 const rules = () => ({ minRoi: n(S.settings.minRoi), minProfit: n(S.settings.minProfit) });
@@ -556,30 +568,66 @@ function tripHTML() {
   ${t.unsaved.length ? `<div class="btns"><button class="btn ink sm" data-act="add-trip">Add ${t.unsaved.length} BUY${t.unsaved.length > 1 ? 's' : ''} to inventory</button></div>` : ''}`;
 }
 
+/* Stock reminders (Pro): flag unsold buys that have sat a while and show a break-even price. */
+const AGE_WARN = 30, AGE_OLD = 60;
+const ageOf = l => days(l.bought, today());
+const stale = () => S.lots.filter(l => left(l) > 0 && ageOf(l) >= AGE_WARN);
+function ageBadge(l) {
+  if (!isPro() || !left(l)) return '';
+  const a = ageOf(l);
+  return a >= AGE_WARN ? `<span class="age ${a >= AGE_OLD ? 'old' : ''}">${a} days</span>` : '';
+}
+function staleBanner() {
+  const st = stale(); if (!st.length) return '';
+  const k = st.length, many = k > 1, old = st.filter(l => ageOf(l) >= AGE_OLD).length;
+  if (!isPro()) {
+    if (S.settings.remindTeaseHidden) return '';
+    return `<div class="note remind"><span>${k} buy${many ? 's have' : ' has'} sat over ${AGE_WARN} days. Stock reminders in Pro show which ones and the lowest price that still breaks even.</span><span class="sp"></span><button class="btn ink sm" data-act="pro-remind">See Pro</button><button class="linkbtn" data-act="remind-x">Not now</button></div>`;
+  }
+  if (UI.filter === 'stale') return '';
+  return `<div class="note remind"><span><b>${k}</b> buy${many ? 's have' : ' has'} sat over ${old === k ? AGE_OLD : AGE_WARN} days${old && old < k ? `, and ${old} over ${AGE_OLD}` : ''}. A lower price can free up the cash.</span><span class="sp"></span><button class="btn ink sm" data-act="filter" data-v="stale">Show ${many ? 'them' : 'it'}</button></div>`;
+}
+function bestDrop(l) {
+  const d = Object.assign(dealFrom(Object.assign({}, l, { buy: l.unitCost })), { taxPct: 0, cashbackPct: 0 });
+  const mine = l.channel && F.CH[l.channel] ? l.channel : 'fba';
+  const list = ONLINE.map(id => ({ id, p: F.priceFor(id, d, 0.005) })).filter(x => x.p != null).sort((a, b) => a.p - b.p);
+  return { mine: list.find(x => x.id === mine) || null, best: list[0] || null };
+}
+function dropHTML(l) {
+  if (!isPro() || !left(l)) return '';
+  const a = ageOf(l); if (a < AGE_WARN) return '';
+  const b = bestDrop(l), name = id => esc(F.CH[id] ? F.CH[id].name : id);
+  if (!b.best) return '';
+  const mineLine = b.mine && b.mine.id !== b.best.id ? `<br>On ${name(b.mine.id)}, where you planned to sell it, break-even is <b>${money(b.mine.p)}</b>.` : '';
+  const fba = (l.channel || 'fba') === 'fba' && a >= 150 ? '<br>Amazon charges extra monthly storage on FBA units that sit about six months or longer, so a price drop or a removal order may cost less than waiting.' : '';
+  return `<div class="drop"><b>Sitting ${a} days.</b> The lowest price that still breaks even after fees is <b>${money(b.best.p)}</b> on ${name(b.best.id)}.${mineLine}${fba}</div>`;
+}
+
 /* Stock */
 function viewStock() {
   return `<div class="bar-row"><input id="q" type="search" placeholder="Search product, UPC, store" aria-label="Search inventory" value="${esc(UI.q)}"><button type="button" class="scanbtn" data-act="scan-find" aria-label="Scan a barcode to find it in inventory" title="Scan to find">${SCAN_ICON}</button>
     <select id="sort" aria-label="Sort" style="width:auto">${[['new', 'Newest first'], ['old', 'Oldest first'], ['left', 'Most units left'], ['profit', 'Most profit'], ['name', 'Name A–Z']].map(([k, t]) => `<option value="${k}" ${UI.sort === k ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
-  <div class="seg" role="tablist" aria-label="Filter">${[['all', 'All'], ['in', 'In stock'], ['out', 'Sold out']].map(([k, t]) => `<button role="tab" aria-selected="${UI.filter === k}" data-act="filter" data-v="${k}">${t}</button>`).join('')}</div>
+  ${staleBanner()}<div class="seg" role="tablist" aria-label="Filter">${[['all', 'All'], ['in', 'In stock'], ['out', 'Sold out']].concat(isPro() ? [['stale', '30+ days']] : []).map(([k, t]) => `<button role="tab" aria-selected="${UI.filter === k}" data-act="filter" data-v="${k}">${t}</button>`).join('')}</div>
   <p class="meta" id="meta"></p><ul class="list" id="list"></ul>
   <div class="fabs"><button class="btn ink" data-act="add-lot">+ Add a buy</button></div>`;
 }
 function filtered() {
   const q = UI.q.trim().toLowerCase();
-  const list = S.lots.filter(l => (UI.filter === 'all' || (UI.filter === 'in' ? left(l) > 0 : left(l) === 0)) && (!q || [l.name, l.upc, l.store, l.notes].join(' ').toLowerCase().includes(q)));
+  const f = UI.filter === 'stale' && !isPro() ? 'all' : UI.filter;
+  const list = S.lots.filter(l => (f === 'all' || (f === 'stale' ? left(l) > 0 && ageOf(l) >= AGE_WARN : f === 'in' ? left(l) > 0 : left(l) === 0)) && (!q || [l.name, l.upc, l.store, l.notes].join(' ').toLowerCase().includes(q)));
   const key = l => (l.bought || '') + (l.created || '');
   const by = { new: (a, b) => key(b).localeCompare(key(a)), old: (a, b) => key(a).localeCompare(key(b)), left: (a, b) => left(b) - left(a), profit: (a, b) => lotProfit(b) - lotProfit(a), name: (a, b) => a.name.localeCompare(b.name) };
-  return list.sort(by[UI.sort] || by.new);
+  return list.sort(f === 'stale' ? (a, b) => ageOf(b) - ageOf(a) : by[UI.sort] || by.new);
 }
 function lotRow(l) {
   const lf = left(l), p = lotProfit(l);
-  return `<li><button class="row" data-act="open" data-id="${l.id}"><span class="stk ${lf ? 'in' : ''}" title="${lf} of ${l.qty} left">${lf}</span><span><span class="row-t">${esc(l.name)}</span><span class="row-s">${esc([l.store, fmtD(l.bought), `${money(l.unitCost)} each`].join(' · '))}</span></span><span class="row-r"><b class="${p < 0 ? 'neg' : ''}">${l.sales.length ? money(p, { plus: true }) : money(lf * l.unitCost)}</b><small>${l.sales.length ? `${soldQty(l)} of ${l.qty} sold` : `cost · ${days(l.bought, today())}d held`}</small></span></button></li>`;
+  return `<li><button class="row" data-act="open" data-id="${l.id}"><span class="stk ${lf ? 'in' : ''}" title="${lf} of ${l.qty} left">${lf}</span><span><span class="row-t">${esc(l.name)}</span><span class="row-s">${ageBadge(l)}${esc([l.store, fmtD(l.bought), `${money(l.unitCost)} each`].join(' · '))}</span></span><span class="row-r"><b class="${p < 0 ? 'neg' : ''}">${l.sales.length ? money(p, { plus: true }) : money(lf * l.unitCost)}</b><small>${l.sales.length ? `${soldQty(l)} of ${l.qty} sold` : `cost · ${days(l.bought, today())}d held`}</small></span></button></li>`;
 }
 function renderList() {
   const meta = $('#meta'); if (!meta) return;
   const list = filtered(), st = stats('all');
   meta.textContent = `${list.length} of ${S.lots.length} buys · ${st.stockUnits} units in stock worth ${money(st.stockValue)} at cost`;
-  $('#list').innerHTML = list.map(lotRow).join('') || `<li class="empty" style="border:0;padding:16px 0">${S.lots.length ? 'Nothing matches.' : 'Nothing here yet. Run a deal check and tap Add to inventory, or add a buy here.'}</li>`;
+  $('#list').innerHTML = list.map(lotRow).join('') || `<li class="empty" style="border:0;padding:16px 0">${S.lots.length ? (UI.filter === 'stale' ? 'Nothing has sat over ' + AGE_WARN + ' days. Nice work.' : 'Nothing matches.') : 'Nothing here yet. Run a deal check and tap Add to inventory, or add a buy here.'}</li>`;
 }
 
 /* Profit */
@@ -712,14 +760,15 @@ function viewMore() {
   <section class="sec"><h2>Defaults</h2>
     <div class="set">${field('m-buyerTaxPct', 'Typical buyer sales tax (eBay fees)', s.buyerTaxPct, 'suf', '%')}${field('m-mileage', 'Mileage rate override ($/mile)', s.mileage)}</div>
     <p class="fine">Sales tax, cashback, shipping, prep, storage, rate card and Amazon plan live on the Check screen under Costs and options. Everything saves as you type.</p></section>
-  <section class="sec"><h2>Endcap Pro</h2>${!CFG.gating ? '<p class="sub">Everything is unlocked while Endcap is in beta.</p>' : lic && lic.ok ? `<p class="sub">Unlocked${lic.email ? ' for ' + esc(lic.email) : ''}.</p><button class="btn ghost sm" data-act="unlicense">Remove key from this device</button>` : `<p class="sub">Free covers deal checks and ${CFG.freeLotLimit} inventory buys. Pro adds unlimited inventory, the tax center and exports.</p><button class="btn primary" data-act="pro">See Pro</button>`}</section>
+  <section class="sec"><h2>Endcap Pro</h2>${!CFG.gating ? '<p class="sub">Everything is unlocked while Endcap is in beta.</p>' : lic && lic.ok ? `<p class="sub">Unlocked${lic.email ? ' for ' + esc(lic.email) : ''}.</p><button class="btn ghost sm" data-act="unlicense">Remove key from this device</button>` : `<p class="sub">Free covers deal checks and ${CFG.freeLotLimit} inventory buys. Pro is ${esc(CFG.priceLabel)} and adds:</p><ul class="ticks">${PRO_ADDS().map(x => `<li><b>${esc(x[0])}</b>. ${esc(x[1])}.</li>`).join('')}</ul><button class="btn primary" data-act="pro">See Pro</button>`}</section>
   <section class="sec"><h2>Back up and restore</h2><p class="sub">Your data lives on this device only. Back it up now and then, and before you switch phones.</p>
     <div class="btns"><button class="btn ghost sm" data-act="backup">Back up</button><label class="btn ghost sm" style="margin:0">Import buys from a spreadsheet<input type="file" id="i-csv" accept=".csv,.tsv,.txt,text/csv" hidden></label><button class="btn ghost sm" data-act="paste-csv">Paste spreadsheet rows</button><label class="btn ghost sm" style="margin:0">Restore from file<input type="file" id="m-file" accept=".json,application/json" hidden></label><button class="btn ghost sm" data-act="paste-restore">Paste a backup</button></div>
-    <div class="btns">${S.sample ? '' : '<button class="btn ghost sm" data-act="load-sample">Load sample data</button>'}<button class="btn warn sm" data-act="erase">Erase everything</button></div></section>
+    <div class="btns">${S.sample ? '' : '<button class="btn ghost sm" data-act="load-sample">Load sample data</button>'}<button class="btn warn sm" data-act="erase">Erase everything</button></div>
+    <p class="fine">Erase everything deletes all your data from this device for good. Endcap keeps no copy anywhere else, so there is nothing else to delete.</p></section>
   <section class="sec"><h2>Put Endcap on your home screen</h2><p class="sub">iPhone: open Endcap in Safari, tap Share, then Add to Home Screen. Android: open it in Chrome, tap the menu, then Install app. It works in the store with no signal once it has loaded once.</p></section>
   <section class="sec"><h2>Where the fees come from</h2><p class="sub">US seller fees, checked ${fmtD(F.VERIFIED)}. Amazon's 2027 rates start January 15, 2027; holiday peak rates apply until then and are not modeled.</p>
     <ul class="srcs">${F.SOURCES.map(x => `<li><a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a></li>`).join('')}</ul>
-    <p class="fine">Not modeled: Amazon's low-inventory-level fee (most low-volume sellers are exempt), inbound placement fees, returns, and apparel rate cards. Endcap is not affiliated with Amazon, Walmart, eBay or any store, and it is not tax advice. <a href="privacy.html">Privacy</a>.${CFG.supportEmail ? ' Questions: ' + esc(CFG.supportEmail) : ''}</p></section>`;
+    <p class="fine">Not modeled: Amazon's low-inventory-level fee (most low-volume sellers are exempt), inbound placement fees, returns, and apparel rate cards. Endcap is not affiliated with Amazon, Walmart, eBay or any store, and it is not tax advice. <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms and refunds</a>. Questions: ${CFG.supportEmail ? esc(CFG.supportEmail) : 'message @endcapapp on Instagram or TikTok'}.</p></section>`;
 }
 
 /* ---------- sheets ---------- */
@@ -761,7 +810,7 @@ function lotDetail(l) {
     <dl class="facts"><div><dt>Units left</dt><dd>${lf} of ${l.qty}</dd></div><div><dt>Cost per unit</dt><dd>${money(l.unitCost)}</dd></div>
     <div><dt>Target price</dt><dd>${l.price ? money(l.price) : '—'}</dd></div><div><dt>Category</dt><dd>${esc((F.CAT[l.cat] || F.CAT.other).name)}</dd></div>
     <div><dt>In stock</dt><dd>${days(l.bought, today())} days</dd></div><div><dt>Receipt</dt><dd>${esc(l.receipt || '—')}</dd></div></dl>
-    ${l.notes ? `<p>${esc(l.notes)}</p>` : ''}${quick}
+    ${dropHTML(l)}${l.notes ? `<p>${esc(l.notes)}</p>` : ''}${quick}
     ${sales.length ? `<h3 style="font-size:20px;margin:14px 0 4px">Sales</h3>${sales.map(s => `<div class="erow"><span>${s.qty} × ${money(s.price)} on ${esc(F.CH[s.channel] ? F.CH[s.channel].name : s.channel)}<small>${fmtD(s.date)} · fees ${money(s.fees)} · shipping ${money(s.ship)} each${s.edited ? ' (edited)' : ''}</small></span><b class="${saleProfit(l, s) < 0 ? 'neg' : ''}">${money(saleProfit(l, s), { plus: true })}</b><button class="icon-x" data-act="del-sale" data-id="${l.id}" data-s="${s.id}" aria-label="Delete sale">×</button></div>`).join('')}` : ''}
     <div class="actions"><button class="btn ghost sm" data-act="edit-lot" data-id="${l.id}">Edit</button>${l.sales.length ? `<button class="btn ghost sm" data-act="share-sale" data-id="${l.id}">Share</button>` : ''}<span class="sp"></span>${lf > 0 ? `<button class="btn ink" data-act="sell" data-id="${l.id}">Record a sale</button>` : '<span class="fine">Sold out</span>'}</div>`;
 }
@@ -802,9 +851,12 @@ function expenseForm(m) {
 }
 function proSheet(reason) {
   return `<h2>Endcap Pro</h2>${reason ? `<p class="sub">${esc(reason)}</p>` : ''}
-    <ul class="ticks"><li>Unlimited inventory (free covers ${CFG.freeLotLimit} buys)</li><li>Tax center: Schedule C layout, 1099-K watch, sourcing miles at the IRS rate</li><li>CSV exports for tax software</li></ul>
+    <p class="sub" style="margin-bottom:4px">Pro adds:</p>
+    <ul class="ticks">${PRO_ADDS().map(x => `<li><b>${esc(x[0])}</b>. ${esc(x[1])}.</li>`).join('')}</ul>
+    <p class="fine">${esc(FREE_KEEPS)}</p>
     <p class="price">${esc(CFG.priceLabel)}</p>
-    ${CFG.checkoutUrl ? `<p><a class="btn primary" href="${esc(CFG.checkoutUrl)}" target="_blank" rel="noopener">Get Pro</a></p>` : '<p class="fine">Checkout opens soon.</p>'}
+    <p class="fine">Pay once. No subscription and no other charges, only sales tax where it applies. Not happy? Full refund within 14 days, no questions.</p>
+    ${CFG.checkoutUrl ? `<p><a class="btn primary" href="${esc(CFG.checkoutUrl)}" target="_blank" rel="noopener">Get Pro</a></p><p class="fine">By buying, you agree to the <a href="terms.html" target="_blank" rel="noopener">Terms and refund policy</a>. Checkout is on Gumroad.</p>` : '<p class="fine">Checkout opens soon.</p>'}
     <form id="f-lic" novalidate><label>Already bought? Paste your license key<input id="lic" autocomplete="off" spellcheck="false" placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX"></label>
     <div class="actions"><span class="sp"></span><button type="button" class="btn ghost" data-act="close">Not now</button><button class="btn primary" type="submit">Unlock</button></div><p class="fine" id="lic-msg" role="status"></p></form>`;
 }
@@ -1314,6 +1366,8 @@ document.addEventListener('click', ev => {
     case 'erase': openSheet(confirmSheet('Erase everything?', 'This deletes every buy, sale, check and expense on this device. Back up first if you might want them.', 'erase-yes', 'Erase'), 'Erase'); break;
     case 'erase-yes': { const prev = JSON.stringify(S), lic = S.settings.license; S = blank(); S.settings.license = lic; closeSheet(); commit('Everything erased', () => { S = migrate(JSON.parse(prev)); commit('Data restored'); }); break; }
     case 'pro': openSheet(proSheet(), 'Endcap Pro'); break;
+    case 'pro-remind': openSheet(proSheet('Stock reminders show which buys have sat too long and the lowest price that still breaks even.'), 'Endcap Pro'); break;
+    case 'remind-x': S.settings.remindTeaseHidden = true; commit(); break;
     case 'unlicense': S.settings.license = null; commit('License removed from this device'); break;
     case 'undo': if (undoFn) { const f = undoFn; undoFn = null; $('#toast').hidden = true; f(); } break;
   }
@@ -1417,11 +1471,19 @@ addEventListener('claude:export', e => { if (e.detail && e.detail.setRows) e.det
 /* ---------- boot ---------- */
 const hotApi = window.claude && window.claude.hot;
 if (hotApi && hotApi.snapshot) hotApi.snapshot(() => ({ S: JSON.parse(backupText()), view: VIEW }));
+function remindOnOpen() {
+  if (!isPro() || S.sample || VIEW === 'stock' || S.settings.lastRemind === today()) return;
+  const old = S.lots.filter(l => left(l) > 0 && ageOf(l) >= AGE_OLD).length;
+  if (!old) return;
+  S.settings.lastRemind = today(); save();
+  setTimeout(() => toast(`${old} buy${old > 1 ? 's have' : ' has'} sat over ${AGE_OLD} days. See Stock.`), 800);
+}
 function boot(d) {
   const stored = load();
   if (stored) S = migrate(stored); else if (d && d.S) S = migrate(d.S); else { S = blank(); loadSample(); save(); }
   window.addEventListener('hashchange', () => { route(); window.scrollTo(0, 0); });
   route();
+  remindOnOpen();
   if ('serviceWorker' in navigator && !FRAMED && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 if (hotApi && hotApi.ready) hotApi.ready(boot); else boot(hotApi && hotApi.data ? hotApi.data : {});

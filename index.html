@@ -17,9 +17,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="fonts.css">
 <style>
 :root{color-scheme:light;--bg:#fff;--soft:#f4f3ee;--ink:#111;--mute:#5a5a62;--line:#e4e2da;--band:#ffd400;--brand:#1f3bff;--on:#fff;--loss:#c62828}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#111114;--soft:#1c1c22;--ink:#f3f3f3;--mute:#a9a9b2;--line:#2c2c34;--band:#f0c800;--brand:#8b9bff;--on:#111114;--loss:#ff8a8a}}
@@ -215,7 +213,7 @@ input:focus,select:focus{outline:2px solid var(--brand);border-color:transparent
   <div class="wrap sgrid">
     <div>
       <h2 id="show-h">Post the find, not a spreadsheet.</h2>
-      <p>Resellers love sharing a good flip. One tap turns any deal into a shelf-label picture with the shelf price, the online price and the profit after fees, sized for Instagram and TikTok, and you choose whether the product name and store show.</p>
+      <p>Want to show off a good flip? One tap turns any deal into a shelf-label picture with the shelf price, the online price and the profit after fees, sized for Instagram and TikTok, and you choose whether the product name and store show.</p>
       <a class="btn" href="app.html">Make one now</a>
     </div>
     <img src="share-card.jpg" width="720" height="900" loading="lazy" alt="Example deal picture: BUY, building brick set found at Target, $24.99 on the shelf, sells online for $49.99, $10.85 profit each on Walmart WFS at 43% ROI">
@@ -260,11 +258,13 @@ input:focus,select:focus{outline:2px solid var(--brand);border-color:transparent
     <h2>Free to check. One price to run the business.</h2>
     <div class="pgrid">
       <div class="plan"><h3>Free</h3><p class="amt">$0</p><p class="per">forever</p>
-        <ul><li>Unlimited deal checks on every channel</li><li>Track up to 25 buys</li><li>Profit dashboard and monthly chart</li><li>Backups to a file</li></ul>
+        <ul><li>Unlimited deal checks on every channel</li><li>Barcode scanner and product names</li><li>Share cards and trip totals</li><li>Track up to 25 buys</li><li>Profit dashboard and monthly chart</li><li>Backups to a file</li></ul>
         <a class="btn" href="app.html">Open Endcap</a></div>
       <div class="plan pro"><h3>Pro</h3><p class="amt" id="p-price">$29</p><p class="per">once, not a subscription</p>
-        <ul><li>Unlimited inventory</li><li>Tax center with Schedule C layout and 1099-K watch</li><li>Sourcing miles at the IRS rate</li><li>CSV exports for your tax software</li></ul>
-        <a class="btn" id="p-buy" href="app.html">Get Pro</a><p class="beta" id="p-beta" hidden>Endcap is in beta, so every Pro feature is free for now.</p></div>
+        <p class="per" style="margin:0 0 8px;opacity:1"><b>Everything in Free, plus:</b></p>
+        <ul><li><b>Unlimited inventory.</b> Free tracks 25 buys.</li><li><b>Stock reminders.</b> See which buys have sat 30 or 60 days and the lowest price that still breaks even.</li><li><b>Tax center.</b> Schedule C layout, 1099-K watch and sourcing miles at the IRS rate.</li><li><b>CSV exports</b> for your tax software or accountant.</li><li><b>Up to 3 devices</b> on one license.</li></ul>
+        <a class="btn" id="p-buy" href="app.html">Get Pro</a><p class="beta" id="p-beta" hidden>Endcap is in beta, so every Pro feature is free for now.</p>
+        <p class="per" style="margin:16px 0 0">No subscription and no other charges, only sales tax where it applies. Full refund within 14 days, no questions. <a href="terms.html#refunds" style="color:#ffd400">Refund policy</a></p></div>
     </div>
   </div>
 </section>
@@ -302,7 +302,7 @@ footer .wrap{display:grid;gap:8px}
 </section>
 <footer><div class="wrap">
   <span>Endcap is an independent app and is not affiliated with Amazon, Walmart, eBay, Target, Costco or any brand or store mentioned.</span>
-  <span><a href="fees-2027.html" style="color:inherit">Amazon FBA fees 2027</a> · <a href="walmart-wfs-fees.html" style="color:inherit">Walmart WFS fees</a> · <a href="ebay-fees.html" style="color:inherit">eBay seller fees</a> · <a href="best-marketplace-cheap-items.html" style="color:inherit">Amazon vs Walmart vs eBay under $20</a> · <a href="breakeven-calculator.html" style="color:inherit">Breakeven price calculator</a> · <a href="privacy.html" style="color:inherit">Privacy</a></span>
+  <span><a href="fees-2027.html" style="color:inherit">Amazon FBA fees 2027</a> · <a href="walmart-wfs-fees.html" style="color:inherit">Walmart WFS fees</a> · <a href="ebay-fees.html" style="color:inherit">eBay seller fees</a> · <a href="best-marketplace-cheap-items.html" style="color:inherit">Amazon vs Walmart vs eBay under $20</a> · <a href="breakeven-calculator.html" style="color:inherit">Breakeven price calculator</a> · <a href="privacy.html" style="color:inherit">Privacy</a> · <a href="terms.html" style="color:inherit">Terms and refunds</a> · <a href="terms.html#contact" style="color:inherit">Contact</a></span>
   <span>Fee rates checked December 17, 2026. Mileage rates from IRS Notice 2026-10 and Announcement 2026-11.</span>
 </div></footer>
 
